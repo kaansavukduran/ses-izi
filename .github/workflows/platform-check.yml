@@ -95,25 +95,45 @@ jobs:
         run: |
           git clone --depth 1 -b paketler https://github.com/kaansavukduran/ses-izi.git packages
           git clone --depth 1 -b main https://github.com/kaansavukduran/ses-izi.git src
+          test "$(git -C src rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Prepare temporary Android emulator
         run: |
           sudo chown "$USER" /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          trap 'echo "::error::Emulator preparation failed at line $LINENO. $(tail -c 500 /tmp/avd.log | tr "\n" " ")"' ERR
           sdkmanager "system-images;android-35;google_apis;x86_64" "emulator"
           avdmanager create avd -n smoke -k "system-images;android-35;google_apis;x86_64" <<< no
-          "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/avd.log 2>&1 &
-          timeout 300 adb wait-for-device
-          timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+      - name: Boot Android and switch to airplane mode
+        run: |
+          "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -cores 2 -memory 2048 > /tmp/avd.log 2>&1 &
+          pid=$!
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb start-server
+          for attempt in {1..90}; do
+            if ! kill -0 "$pid"; then
+              echo "::error::$(tail -c 1000 /tmp/avd.log | tr '\n' ' ')"
+              exit 1
+            fi
+            if timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+            sleep 2
+          done
+          if ! timeout 5 adb shell getprop sys.boot_completed | grep -q 1; then
+            echo "::error::$(tail -c 1000 /tmp/avd.log | tr '\n' ' ')"
+            exit 1
+          fi
+          adb shell wm size 840x1600
+          adb shell wm density 240
           adb shell input keyevent 82
           adb shell cmd connectivity airplane-mode enable
       - name: APK installation, update, screen rotation and playback
         run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           if [ "${{ inputs.version }}" != 1.3 ]; then adb install packages/v1.3.0/*.apk; fi
           adb install -r packages/v${{ inputs.version }}.0/*.apk
+          adb push src/scripts/sesizi-test.mp4 /sdcard/Download/sesizi-test.mp4
+          adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/sesizi-test.mp4
           adb shell am start -W -n com.kaansavukduran.sesizi/.MainActivity
           python src/scripts/android-smoke.py 2>/tmp/test-error || {
             echo "::error::$(tail -c 1400 /tmp/test-error | tr '\n' ' ')"
             exit 1
           }
-          adb shell dumpsys meminfo com.kaansavukduran.sesizi | sed -n '1,40p'
+          echo "::notice::$(adb shell dumpsys meminfo com.kaansavukduran.sesizi | grep 'TOTAL PSS' | head -1)"
