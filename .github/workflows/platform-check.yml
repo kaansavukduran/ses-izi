@@ -7,6 +7,8 @@ on:
         type: choice
         options: ['1.3','1.4','1.5']
         required: true
+env:
+  GIT_DEFAULT_HASH: sha256
 permissions:
   contents: read
 jobs:
@@ -14,10 +16,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: paketler
-          persist-credentials: false
+      - name: Fetch public packages
+        run: git clone --depth 1 -b paketler https://github.com/kaansavukduran/ses-izi.git .
       - name: Verify packages
         run: |
           cd v${{ inputs.version }}.0
@@ -27,10 +27,8 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: paketler
-          persist-credentials: false
+      - name: Fetch public packages
+        run: git clone --depth 1 -b paketler https://github.com/kaansavukduran/ses-izi.git .
       - name: Launch Windows application and inspect accessible buttons
         shell: pwsh
         run: |
@@ -56,10 +54,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: paketler
-          persist-credentials: false
+      - name: Fetch public packages
+        run: git clone --depth 1 -b paketler https://github.com/kaansavukduran/ses-izi.git .
       - name: DEB installation and AppImage launch
         run: |
           cd v${{ inputs.version }}.0
@@ -81,14 +77,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: paketler
-          persist-credentials: false
-          path: packages
+      - name: Fetch packages and test
+        run: |
+          git clone --depth 1 -b paketler https://github.com/kaansavukduran/ses-izi.git packages
+          git clone --depth 1 -b main https://github.com/kaansavukduran/ses-izi.git src
       - name: Prepare temporary Android emulator
         run: |
           sudo setfacl -m "u:$USER:rw" /dev/kvm
@@ -104,5 +96,5 @@ jobs:
           if [ "${{ inputs.version }}" != 1.3 ]; then adb install packages/v1.3.0/*.apk; fi
           adb install -r packages/v${{ inputs.version }}.0/*.apk
           adb shell am start -W -n com.kaansavukduran.sesizi/.MainActivity
-          python scripts/android-smoke.py
+          python src/scripts/android-smoke.py
           adb shell dumpsys meminfo com.kaansavukduran.sesizi | head -40
