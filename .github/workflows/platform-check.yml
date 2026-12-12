@@ -196,17 +196,11 @@ jobs:
             echo "::error::$(tail -c 1000 /tmp/long-error | tr '\n' ' ')"
             exit 1
           }
-      - name: Check available TalkBack service on the test image
+      - name: Check TalkBack focus announcements on disposable emulator
         if: always()
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          if adb shell pm list packages | grep -q com.google.android.marvin.talkback; then
-            service=com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
-            adb shell settings put secure enabled_accessibility_services "$service"
-            adb shell settings put secure accessibility_enabled 1
-            sleep 6
-            adb shell dumpsys accessibility | grep -i talkback
-            echo "::notice::TalkBack service registered. Spoken output still requires manual verification."
-          else
-            echo "::notice::TalkBack not installed on this image."
-          fi
+          bash src/scripts/talkback-test/check.sh 2>/tmp/talkback-error || {
+            echo "::error::$(tail -c 750 /tmp/talkback-error | tr '\n' ' ')"
+            exit 1
+          }

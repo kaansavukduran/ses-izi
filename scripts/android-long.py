@@ -27,7 +27,9 @@ for minutes in (5,30,90):
         sample=re.search(r'TOTAL PSS:\s*(\d+)',adb('dumpsys','meminfo',package))
         if sample: memory.append(int(sample[1]))
         visible=' '.join(label(n) for n in nodes())
-        if filename in visible and expected in visible and ' / ' in visible:
+        complete=('Change score' in visible or 'Değişim puanı' in visible)
+        if (complete and filename in visible and (' / '+expected) in visible
+                and 'Cancel' not in visible and 'İptal et' not in visible):
             break
         if time.monotonic()-start>140 or re.search(r'codec|not supported|çözülemedi|unsupported|cannot decode',visible,re.I):
             raise RuntimeError(visible[:650])
