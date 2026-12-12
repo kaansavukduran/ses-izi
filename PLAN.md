@@ -21,8 +21,9 @@ Kullanıcı bir röportajı cihazında açabilmeli, kaydın geneline göre farkl
 - [x] P1 • 6 için not, JSON proje dosyası, içerik özeti kontrolü, CSV ve yanlış dosya korumasını tamamla.
 - [x] P2 • 7 için A/B dinlemeyi ve ölçüm tablosunu ekle.
 - [x] P0 • 3 için 11 ve 12 paketlerindeki imza sertifikalarını karşılaştır.
-- [ ] P0 cihaz denetimlerine JSON kaydetme, A/B dinleme ve sürüm yükseltme ekle.
-- [ ] P2 • 8 dil, yüksek kontrast ve gerçek ekran okuyucu doğrulamasını yap.
+- [x] [P0 cihaz denetimlerine](docs/cihaz-testi.md) JSON kaydetme, A/B dinleme ve sürüm yükseltme ekle.
+- [x] P2 • 8 dil ve yüksek kontrast akışlarını doğrula.
+- [ ] P2 • 8 gerçek ekran okuyucu denemesini yap.
 
 ## Kabul ölçütleri ve bağımlılıklar
 
@@ -52,3 +53,9 @@ Her aday için npm test, Go denetimi, paket içerik eşleştirmesi, APK imza kon
 - [x] 1.4 • Ayar değişiminde işaret ve not koruması. İki dilde dar ekranlar ve otomatik erişilebilirlik denetimi.
 - [x] Üretilen sürüm paketlerini doğrudan test eden GitHub Actions iş akışı.
 - [ ] Yayın eşiği • P0 cihaz matrisi, fiziksel telefonda uzun dosyalar, NVDA ve TalkBack. Bu doğrulamalar tamamlanana kadar her sürüm GitHub'da ön sürüm olarak kalır.
+
+### 1.4 doğrulama durumu
+
+- [x] [Otomatik platform denemesi](https://github.com/kaansavukduran/ses-izi/actions/runs/49032301988) Windows Server 2025 üzerinde WebView2 açılışı, Ubuntu 24.04 üzerinde DEB ve AppImage açılışı ve Android 15 emülatörü ile geçti.
+- [x] Emülatörde uçak modu, APK üzerine güncelleme, video oynatma, yön değişimi, iptal, MP4 seçimi, CSV ve JSON çıktısı doğrulandı.
+- [ ] [Fiziksel cihaz kontrollerini](docs/cihaz-testi.md) tamamla. Bu kayıtlar emülatör veya otomatik erişilebilirlik denetimi ile kapatılmaz.

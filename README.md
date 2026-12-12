@@ -4,7 +4,7 @@ Yerel video ve ses kayıtlarında **hangi anda ne değiştiğini** görmek, o an
 
 ![Örnek videonun masaüstünde incelenmesi](docs/masaustu.png)
 
-[Telefon görünümü](docs/telefon.png) · [Kurulum ve kullanım](OKU.txt) · [Yol haritası](PLAN.md) · [Forge devir kaydı](FORGE.md)
+[Telefon görünümü](docs/telefon.png) · [Kurulum ve kullanım](OKU.txt) · [Cihaz deneyi](docs/cihaz-testi.md) · [Yol haritası](PLAN.md) · [Forge devir kaydı](FORGE.md)
 
 [Ön sürümler ve indirme bağlantıları](https://github.com/kaansavukduran/ses-izi/releases) · [40 saniyelik örnek video](assets/sample.webm)
 
