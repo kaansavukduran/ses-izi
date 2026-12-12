@@ -12,7 +12,14 @@ def nodes():
     for _ in range(4):
         result=adb('uiautomator','dump','/sdcard/ui.xml')
         if 'dumped' in result:
-            return list(ET.fromstring(adb('cat','/sdcard/ui.xml')).iter('node'))
+            tree=list(ET.fromstring(adb('cat','/sdcard/ui.xml')).iter('node'))
+            # On a cold CI boot, Launcher may display an ANR over the app.
+            # Never dismiss a dialog from Sesİzi or from the file picker.
+            if any(label(n)=="Pixel Launcher isn't responding" for n in tree):
+                tap(next(n for n in tree if label(n)=='Close app'))
+                time.sleep(2)
+                continue
+            return tree
         time.sleep(1)
     raise RuntimeError(result)
 
@@ -26,7 +33,7 @@ def find(pattern):
             if re.search(pattern,label(n),re.I) and n.get('enabled')=='true':
                 return n
         time.sleep(1)
-    raise RuntimeError((pattern,[label(n) for n in names if label(n)][:30]))
+    raise RuntimeError((pattern,[label(n) for n in names if label(n)][:30],names[0].get('package') if names else None))
 
 def tap(n):
     l,t,r,b=map(int,re.findall(r'\d+',n.get('bounds')))
@@ -46,7 +53,7 @@ find('94')
 tap(find(r'^(Oynat|Play)$'))
 time.sleep(2)
 tap(find(r'^(Duraklat|Pause)$'))
-timecode=label(find(r'00:(1[1-9]|2[0-9]) / 00:40'))
+timecode=re.search(r'00:[1-3]\d / 00:40',label(find(r'00:(1[1-9]|[23][0-9]) / 00:40'))).group()
 adb('settings','put','system','accelerometer_rotation','0')
 adb('settings','put','system','user_rotation','1')
 time.sleep(2)

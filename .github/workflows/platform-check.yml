@@ -138,9 +138,15 @@ jobs:
             echo "::error::$(tail -c 1000 /tmp/avd.log | tr '\n' ' ')"
             exit 1
           fi
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell settings put system screen_off_timeout 900000
           adb shell wm size 840x1600
           adb shell wm density 240
+          adb shell wm dismiss-keyguard
           adb shell input keyevent 82
+          sleep 15
           adb shell cmd connectivity airplane-mode enable
       - name: APK installation, update, screen rotation and playback
         run: |
@@ -149,6 +155,8 @@ jobs:
           adb install -r packages/v${{ inputs.version }}.0/*.apk
           adb push src/scripts/sesizi-test.mp4 /sdcard/Download/sesizi-test.mp4
           adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/sesizi-test.mp4
+          adb shell input keyevent 224
+          adb shell wm dismiss-keyguard
           adb shell am start -W -n com.kaansavukduran.sesizi/.MainActivity
           python src/scripts/android-smoke.py 2>/tmp/test-error || {
             echo "::error::$(tail -c 1400 /tmp/test-error | tr '\n' ' ')"
