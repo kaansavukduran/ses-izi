@@ -59,15 +59,21 @@ jobs:
       - name: DEB installation and AppImage launch
         run: |
           cd v${{ inputs.version }}.0
-          sudo apt-get install -y ./*.deb
+          sudo dpkg -i ./*.deb
+          command -v xwininfo || sudo apt-get install -y x11-utils
           chmod +x ./*.AppImage
           export DISPLAY=:99
           Xvfb :99 -screen 0 1440x900x24 &
           for launcher in "sesizi" "$(echo ./*.AppImage) --appimage-extract-and-run"; do
-            $launcher &
+            export CHROME_USER_DATA_DIR=$(mktemp -d)
+            $launcher >/tmp/launch.log 2>&1 &
             pid=$!
             sleep 8
-            xwininfo -root -tree | grep -i 'Sesİzi'
+            xwininfo -root -tree > /tmp/tree
+            if ! grep -E 'Ses.{1,4}zi' /tmp/tree; then
+              echo "::error::$(head -c 500 /tmp/launch.log | tr '\n' ' ') $(head -c 600 /tmp/tree | tr '\n' ' ')"
+              exit 1
+            fi
             wait_status=0
             kill "$pid" || wait_status=$?
             if [ "$wait_status" != 0 ]; then echo 'Browser reused an existing process'; fi
@@ -83,9 +89,11 @@ jobs:
           git clone --depth 1 -b main https://github.com/kaansavukduran/ses-izi.git src
       - name: Prepare temporary Android emulator
         run: |
-          sudo setfacl -m "u:$USER:rw" /dev/kvm
+          sudo chown "$USER" /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          trap 'echo "::error::Emulator preparation failed at line $LINENO. $(tail -c 500 /tmp/avd.log | tr "\n" " ")"' ERR
           sdkmanager "system-images;android-35;google_apis;x86_64" "emulator"
-          echo no | avdmanager create avd -n smoke -k "system-images;android-35;google_apis;x86_64"
+          avdmanager create avd -n smoke -k "system-images;android-35;google_apis;x86_64" <<< no
           "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/avd.log 2>&1 &
           timeout 300 adb wait-for-device
           timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
@@ -96,5 +104,8 @@ jobs:
           if [ "${{ inputs.version }}" != 1.3 ]; then adb install packages/v1.3.0/*.apk; fi
           adb install -r packages/v${{ inputs.version }}.0/*.apk
           adb shell am start -W -n com.kaansavukduran.sesizi/.MainActivity
-          python src/scripts/android-smoke.py
-          adb shell dumpsys meminfo com.kaansavukduran.sesizi | head -40
+          python src/scripts/android-smoke.py 2>/tmp/test-error || {
+            echo "::error::$(tail -c 1400 /tmp/test-error | tr '\n' ' ')"
+            exit 1
+          }
+          adb shell dumpsys meminfo com.kaansavukduran.sesizi | sed -n '1,40p'
