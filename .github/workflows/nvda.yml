@@ -1,0 +1,53 @@
+name: NVDA speech smoke test
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        type: choice
+        options: ['1.5','1.6']
+        required: true
+permissions:
+  contents: read
+jobs:
+  nvda:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - name: Get unmodified Windows ZIP and verify manifest
+        run: |
+          git clone --depth 1 -b paketler https://github.com/kaansavukduran/ses-izi.git .
+          cd v${{ inputs.version }}.0
+          $zip = Get-Item *-Windows-x64.zip
+          $hash = (Get-FileHash $zip).Hash
+          if (!(Select-String -SimpleMatch "$hash  $($zip.Name)" SHA256SUMS-*.txt)) { throw 'ZIP checksum mismatch' }
+          Expand-Archive $zip -DestinationPath ../app
+      - name: Check official NVDA installer and create portable profile
+        run: |
+          Invoke-WebRequest https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe -OutFile setup.exe
+          if ((Get-FileHash setup.exe).Hash -ne 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e') { throw 'NVDA hash mismatch' }
+          $installer = Start-Process .\setup.exe -ArgumentList "--create-portable-silent --portable-path=$pwd\screenreader" -PassThru
+          if (!$installer.WaitForExit(120000) -or !(Test-Path .\screenreader\nvda.exe)) { throw 'Portable NVDA failed' }
+          New-Item -ItemType Directory -Force screenreader\userConfig
+          "[general]`nshowWelcomeDialogAtStartup = False`n[speech]`nsynth = silence" | Set-Content screenreader\userConfig\nvda.ini
+      - name: Check NVDA speech log for keyboard focus in WebView2
+        run: |
+          $reader = Start-Process .\screenreader\nvda.exe -ArgumentList "--minimal --disable-addons -l 10 -f $pwd\speech.log" -PassThru
+          Start-Sleep 12
+          $p = Start-Process (Resolve-Path app/*.exe).Path -PassThru
+          try {
+            Start-Sleep 10
+            $ws = New-Object -ComObject WScript.Shell
+            [void]$ws.AppActivate($p.Id)
+            1..8 | ForEach-Object { $ws.SendKeys('{TAB}'); Start-Sleep 1 }
+            if (!(Test-Path speech.log)) {throw 'Missing NVDA log'}
+            $spoken = (Select-String -Path speech.log -Pattern 'Speaking|SpeechSequence' | ForEach-Object Line) -join ' '
+            if ($spoken -notmatch 'Open video or audio|Video veya ses aç' -or $spoken -notmatch 'CSV') {
+              Write-Output "::error::NVDA speech missing focus announcements. $($spoken.Substring(0,[Math]::Min(550,$spoken.Length)))"
+              exit 1
+            }
+          } finally {
+            if (!$p.HasExited) {[void]$p.CloseMainWindow()}
+            & .\screenreader\nvda.exe --quit
+          }
