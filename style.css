@@ -129,3 +129,4 @@ progress{width:100%;accent-color:var(--accent);margin-top:12px}
 #projectMessage{color:#ffd1bf}
 @media(max-width:480px){header #choose .i,.brand svg{display:none}header{flex-wrap:wrap}header button{padding-inline:7px}}
 @media(max-width:358px){.brand{font-size:14px}header{gap:4px}header button{padding-inline:5px}}
+@media(max-width:550px){header{flex-wrap:wrap}.brand{margin-right:auto}header #choose .i{display:none}}

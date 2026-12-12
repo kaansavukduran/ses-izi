@@ -1,4 +1,4 @@
-# Sesİzi 1.2
+# Sesİzi 1.3
 
 Yerel video ve ses kayıtlarında **hangi anda ne değiştiğini** görmek, o anı dinlemek ve ölçümleri kaydetmek için çevrimdışı Türkçe uygulama. Model, hesap, sunucu veya ağ bağlantısı gerektirmez. Yüz, konuşma içeriği, duygu ve doğruluk değerlendirmesi yapmaz.
 
@@ -8,7 +8,7 @@ Yerel video ve ses kayıtlarında **hangi anda ne değiştiğini** görmek, o an
 
 ## Kullanım
 
-İlk açılışta kırk saniyelik test tonları yüklenir. **Dosya aç** ile MP4, WebM, MOV, WAV veya MP3 seç. Biçim desteği sistemin kodeklerine bağlıdır. En yaygın video seçeneği H.264 ve AAC içeren MP4'tür. Bir bölüme bastığında oynatıcı o ana gider. Tekrar düğmesi ve 0,5× ile 2× arasındaki hız seçenekleriyle ayrıntıları dinleyebilirsin. **İşaretle** ile önemli anları seç. **CSV indir** tüm bölümleri, notları ve işaretleri birlikte kaydeder.
+İlk açılışta kırk saniyelik bir kaset videosu yüklenir. Videoda konuşma yoktur. Oynatıcıdaki altyazı menüsünden test tonlarını ve sessiz aralıkları takip edebilirsin. Yardımdan önceki ses örneğine geçebilirsin. **Video veya ses aç** ile MP4, WebM, MOV, WAV veya MP3 seç. Biçim desteği sistemin kodeklerine bağlıdır. En yaygın video seçeneği H.264 ve AAC içeren MP4'tür. Bir bölüme bastığında oynatıcı o ana gider. Tekrar düğmesi ve 0,5× ile 2× arasındaki hız seçenekleriyle ayrıntıları dinleyebilirsin. **İşaretle** ile önemli anları seç. **CSV indir** tüm bölümleri, notları ve işaretleri birlikte kaydeder.
 
 ### Kaldığın yerden devam et
 

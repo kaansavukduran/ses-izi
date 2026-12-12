@@ -40,3 +40,7 @@ Linux x86-64, AMD EPYC 9V74, Node 24. Her satır 16 kHz mono 180 Hz sinyal ile a
 | 90 dk | 142,3 | 51,4 | 1,31 | 2,85 |
 
 90 dakikalık dosyanın yeniden analizini iptal ettikten sonra 5 dakikalık dosyanın raporu 0,36 saniyede açıldı. Komutlar README dosyasında. Sonraki adım P0 gerçek cihaz ve P2 erişilebilirlik doğrulamalarıdır.
+
+## 1.3 • 12 Aralık 2026
+
+Örnek video 40 saniye, 768 × 432, VP9 ve Opus. Tasarım ve test tonları projede üretildi. Çevrimdışı video, önceki ses örneği, CSV, A/B ve proje doğrulama akışları korunuyor. Derlemede assets/sample.webm pakete gömülüyor. Klip yeniden üretimi için FFmpeg ve @napi-rs/canvas kurulu ortamda node scripts/render-demo.cjs kullanılır. APK versionCode 13. Linux başlatıcıları, ortak Chromium testleri ve sürüm paketleri kontrol edildi. Cihaz testi bitene kadar ön sürüm.

@@ -12,6 +12,7 @@ for(const key of ['latin-ext','latin']){
  fonts.push('@font-face{font-family:UbuntuMono;src:url(data:font/woff2;base64,'+data+') format("woff2");'+(key==='latin-ext'?'unicode-range:U+0100-024F;':'unicode-range:U+0000-00FF,U+2000-206F;')+'}')
 }
 replace('/*fonts*/',fonts.join('')+load('style.css'))
+replace('/*sample*/',read('assets/sample.webm').toString('base64'))
 replace('<!--logo-->',load('logo.svg'))
 let notice='<p>Mediabunny 1.66.7 · MPL 2.0 · Kaynak kodu (değiştirilmedi) https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.7.tgz</p>'
 for(const f of readdirSync('licenses'))notice+='<details><summary>'+f.slice(0,-4)+'</summary><pre>'+load('licenses/'+f).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></details>'

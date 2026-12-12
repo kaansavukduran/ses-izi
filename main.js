@@ -1,3 +1,4 @@
+import {demo as audioDemo, tones} from './scripts/tones.cjs'
 import {identify,validate,textCell} from './project.js'
 const $=id=>document.getElementById(id)
 const paths={
@@ -30,18 +31,8 @@ const errors={
   format:'Dosya okunamadı. Sağlam bir MP4, WebM, MP3 veya WAV kaydı dene.'
 }
 function demo(){
-  const sr=16000,length=40*sr,bytes=new ArrayBuffer(44+length*2),view=new DataView(bytes)
-  function label(at,s){for(let j=0;j<s.length;j++)view.setUint8(at+j,s.charCodeAt(j))}
-  const u32=(p,n)=>view.setUint32(p,n,true),u16=(p,n)=>view.setUint16(p,n,true)
-  label(0,'RIFF');u32(4,bytes.byteLength-8);label(8,'WAVEfmt ');u32(16,16);u16(20,1);u16(22,1);u32(24,sr);u32(28,2*sr);u16(32,2);u16(34,16);label(36,'data');u32(40,length*2)
-  for(let j=0;j<length;j++){
-    const t=j/sr,k=Math.floor(t/5),x=t%5
-    const end=[4.6,4.3,2,4.4,4.6,4.2,4.8,4.2][k]
-    const phase=2*Math.PI*([145,144,146,150,205,145,148,143][k]*x+.55*Math.sin(6*x))
-    const env=Math.max(0,Math.min(1,10*x,10*(end-x)))*(.65+.26*Math.sin(10*x))
-    view.setInt16(44+j*2,env*(k===5?12000:4400)*(Math.sin(phase)+.22*Math.sin(2*phase)),true)
-  }
-  return new File([bytes],'Örnek kayıt · Test tonları.wav',{type:'audio/wav'})
+  const bytes=Uint8Array.from(atob($('sampleData').textContent),c=>c.charCodeAt(0))
+  return new File([bytes],'Örnek video · Sesİzi.webm',{type:'video/webm'})
 }
 const names={db:'Ses seviyesi',sil:'Sessizlik',hz:'Ses perdesi'}
 function value(key,n){
@@ -123,6 +114,9 @@ function replaceRecording(load){
 $('choose').onclick=()=>replaceRecording(()=>$('file').click())
 $('file').onchange=()=>processFile($('file').files[0])
 $('reset').onclick=$('demo').onclick=()=>replaceRecording(()=>processFile(demo(),true))
+for(const [id,create] of [['videoDemo',demo],['oldDemo',audioDemo]]){
+  $(id).onclick=()=>{$('guide').close();replaceRecording(()=>processFile(create(),true))}
+}
 $('dismiss').onclick=()=>$('err').hidden=true
 $('cancel').onclick=()=>stop()
 $('loading').oncancel=e=>{e.preventDefault();stop()}
@@ -299,6 +293,20 @@ $('mark').onclick=()=>{
 for(const [id,delta] of [['prevPage',-1],['nextPage',1]]){
   $(id).onclick=()=>{page+=delta;renderList();$('list').scrollTop=0;$('list').querySelector('button')?.focus()}
 }
+function setCaptions(isSample){
+  for(const track of Array.from(video.textTracks)){
+    track.mode='disabled'
+    for(const cue of Array.from(track.cues||[]))track.removeCue(cue)
+  }
+  if(!isSample || !window.VTTCue)return
+  const cap=video.textTracks[0]||video.addTextTrack('captions','Test tonları','tr')
+  cap.mode='hidden'
+  tones.hz.forEach((hz,i)=>{
+    const t=i*5
+    cap.addCue(new VTTCue(t,t+tones.ends[i],'['+hz+' Hz'+(i===5?' · yüksek ses':'')+']'))
+    cap.addCue(new VTTCue(t+tones.ends[i],t+5,'[Sessizlik]'))
+  })
+}
 function openReport(file,isDemo){
   const {duration,pauses,rows,wave}=report
   current=pastButton=null
@@ -308,7 +316,7 @@ function openReport(file,isDemo){
   notes.clear();marks.clear();filter=repeat=false
   $('repeat').setAttribute('aria-pressed',false)
   $('speed').value='1'
-  $('reset').hidden=isDemo
+  $('reset').hidden=isDemo && file.type.startsWith('video/')
   if(url)URL.revokeObjectURL(url)
   report.peak=Math.max(...wave)||1
   report.byStart=new Map(rows.map((r,i)=>{r.index=i;return [r.start,r]}))
@@ -334,6 +342,7 @@ function openReport(file,isDemo){
     goTo(t)
   }
   video.src=url
+  setCaptions(isDemo && file.type.startsWith("video/"))
   updatePlay()
   window.scrollTo(0,0)
 }

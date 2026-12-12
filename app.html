@@ -7,7 +7,7 @@
 </head><body>
 <header>
 <div class="brand"><!--logo-->Sesİzi</div>
-<button id="choose" class="primary"><i data-icon="folder"></i>Dosya aç</button>
+<button id="choose" class="primary"><i data-icon="folder"></i>Video veya ses aç</button>
 <span class="spacer"></span>
 <span class="offline"><i data-icon="lock"></i>Çevrimdışı</span>
 <button id="projectButton" disabled>Proje</button>
@@ -27,7 +27,7 @@
 </div>
 <div id="list"></div>
 <div id="pager" class="line" hidden><button id="prevPage">Önceki</button><span id="page"></span><button id="nextPage">Sonraki</button></div>
-<div class="asideBottom"><p>Dosyanı buraya bırakabilir veya <strong>Dosya aç</strong> ile seçebilirsin.</p><button id="reset" class="link">Örnek kayda dön</button></div>
+<div class="asideBottom"><p>Dosyanı buraya bırakabilir veya <strong>Dosya aç</strong> ile seçebilirsin.</p><button id="reset" class="link">Örnek videoya dön</button></div>
 </aside>
 <section class="desk">
 <div class="console">
@@ -35,7 +35,7 @@
 <div class="viewer">
 <div class="player">
 <div id="audioArt" hidden><svg id="trace" viewBox="0 0 500 160" role="img" aria-labelledby="artTitle"><title id="artTitle">Seçili bölümün ses seviyesi</title></svg></div>
-<video id="video" controls playsinline preload="metadata"></video>
+<video id="video" aria-label="Kayıt oynatıcı" controls playsinline preload="metadata"></video>
 <div id="playerError" hidden>Bu biçim burada oynatılamıyor. Ölçümleri inceleyebilir veya MP4 (H.264/AAC) deneyebilirsin.</div>
 </div>
 <div id="focus">
@@ -64,7 +64,7 @@
 <p id="notePreview" hidden></p>
 </div>
 </div>
-<button id="jump">Bölümlere git ↓</button><div class="foot"><p>Puan ses değişimini gösterir. Birinin yalan söylediğini belirleyemez.</p><button class="link" id="legal">Sesİzi 1.2 · Lisanslar</button></div>
+<button id="jump">Bölümlere git ↓</button><div class="foot"><p>Puan ses değişimini gösterir. Birinin yalan söylediğini belirleyemez.</p><button class="link" id="legal">Sesİzi 1.3 · Lisanslar</button></div>
 </section>
 </main>
 <dialog id="project" aria-labelledby="projectTitle">
@@ -94,7 +94,8 @@
 <progress id="progress"></progress><p id="status" role="status"></p><button id="cancel">İptal et</button></dialog>
 <div id="toast" role="status" hidden></div>
 <dialog id="guide"><div class="title"><h2>Puan nasıl hesaplanır?</h2><button class="ghost" aria-label="Kapat" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div>
-<p>Dosya cihazında kalır. Uygulama yapay zekâ kullanmaz. Görüntüyü, yüzleri veya kelimeleri yorumlamaz. Ana ses izinde kanalların gücünü ayrı ölçer. Perde için her karede en güçlü kanalı kullanır. İlk açılıştaki örnek kayıt, uygulamanın ürettiği test tonlarından oluşur.</p>
+<p>Dosya cihazında kalır. Uygulama yapay zekâ kullanmaz. Görüntüyü, yüzleri veya kelimeleri yorumlamaz. Ana ses izinde kanalların gücünü ayrı ölçer. Perde için her karede en güçlü kanalı kullanır. Örnek videoda dönen kaset makaraları ve bir sayaç var. Konuşma yok. Sekiz test tonunun üçüncüsünde uzayan sessizlik, beşincisinde ince ses, altıncısında ses artışı duyulur.</p>
+<div class="line tools"><button id="videoDemo">Örnek video</button><button id="oldDemo">Önceki ses örneği</button></div>
 <p>Her 5 saniye için üç ölçüm yapılır. “Tipik” sütunu, o ölçümün alınabildiği tam bölümlerin ortanca değeridir.</p>
 <p><b>Ses seviyesi</b> duyulabilir kısımların ortanca seviyesidir (dBFS). <b>Sessizlik</b> en az 0,35 saniyelik düşük ses aralıklarının bölümdeki payıdır. Eşik, kayıttaki 50 ms ölçümlerinin 90. yüzdelik değerinin 25 dB altıdır ve −70 dBFS altına inmez. <b>Perde</b> düzenli titreşimlerdeki tahmini temel frekanstır (Hz).</p>
 <p>Tipik değerden 12 dB, 50 yüzde puanı veya 8 yarım ses fark, ilgili ölçümde 100 puana karşılık gelir. Daha küçük farklar orantılı puan alır. Bölüm puanı bu üç puanın en yükseğidir ve 100 ile sınırlıdır. Örneğin 6 dB fark tek başına 50 puan eder.</p>
@@ -103,6 +104,7 @@
 <p>Bir bölümü kaydetmek için İşaretle düğmesini kullan. Notlar ve işaretler CSV dosyasına eklenir. Aynı kayıtla devam edebilmek için Proje menüsünden JSON dosyasını kaydet. Kaydetmediğin notlar ve işaretler uygulama kapandığında silinir.</p>
 <p>Bilgisayarda boşluk çubuğu oynatır veya duraklatır. Sol ve sağ oklar önceki ve sonraki bölüme gider. Bu kısayollar düğme, liste veya kaydırıcı odaktayken devre dışıdır.</p></dialog>
 <dialog id="licenses"><div class="title"><h2>Lisanslar</h2><button class="ghost" aria-label="Kapat" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div><!--licenses--></dialog>
+<script id="sampleData" type="text/plain">/*sample*/</script>
 <script id="worker" type="text/plain">/*worker*/</script>
 <script>/*main*/</script>
 </body></html>

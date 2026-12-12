@@ -1,31 +1,31 @@
-Sesİzi 1.2 | Çevrimdışı ses incelemesi
+Sesİzi 1.3 | Çevrimdışı ses incelemesi
 
 Windows 10 veya 11 (x64)
 ZIP dosyasına sağ tıkla, Tümünü ayıkla seçeneğini seç.
-SesIzi-1.2-Windows-x64.exe dosyasına çift tıkla.
+SesIzi-1.3-Windows-x64.exe dosyasına çift tıkla.
 WebView2 gereklidir. EXE dijital olarak imzalanmadı. Uyarı alırsan güvenlik
 ayarlarını değiştirmeden SesIzi.html dosyasını Edge veya Chrome ile aç.
 
 Linux x86-64
 Güncel Chromium veya Google Chrome gerekir. İndirme klasöründe terminal aç.
 AppImage için şu iki komutu çalıştır.
-chmod +x SesIzi-1.2-Linux-x86_64.AppImage
-./SesIzi-1.2-Linux-x86_64.AppImage
-FUSE yoksa ./SesIzi-1.2-Linux-x86_64.AppImage --appimage-extract-and-run
+chmod +x SesIzi-1.3-Linux-x86_64.AppImage
+./SesIzi-1.3-Linux-x86_64.AppImage
+FUSE yoksa ./SesIzi-1.3-Linux-x86_64.AppImage --appimage-extract-and-run
 Debian veya Ubuntu'da alternatif olarak şu komutu kullan.
-sudo apt install ./SesIzi-1.2-Linux-x86_64.deb
+sudo apt install ./SesIzi-1.3-Linux-x86_64.deb
 Ardından uygulamalar menüsünde Sesİzi'ni aç.
 
 Android 8 ve üstü
 Güncel Android System WebView gerekir. Dosyalar > İndirilenler içinden
-SesIzi-1.2-Android.apk dosyasına dokun, Yükle ve ardından Aç'ı seç.
+SesIzi-1.3-Android.apk dosyasına dokun, Yükle ve ardından Aç'ı seç.
 Uygulama mağaza dışı bir test sürümüdür. İnternet izni istemez.
 Cihazın kuruluma izin vermiyorsa güvenlik ayarlarını değiştirmeden
 SesIzi.html dosyasını güncel bir masaüstü tarayıcıda deneyebilirsin.
 
 İlk kullanım
-1. Başlangıçta örnek ses açılır. 00:10 ile 00:15 aralığında 94 puan görünür.
-2. Dosya aç'a bas ve yerel bir video veya ses seç. Bilgisayarda sürükleyebilirsin.
+1. Başlangıçta örnek video açılır. 00:10 ile 00:15 aralığında 94 puan görünür.
+2. Video veya ses aç'a bas ve yerel bir video veya ses seç. Bilgisayarda sürükleyebilirsin.
 3. Bölümlerden birine basarak o anı dinle. Telefonda liste oynatıcının altındadır.
 4. İşaretle ile bölümü listeye ekle. İşaretli düğmesi listeyi süzer.
 5. Not ekle ile seçili bölüme not yaz. A/B karşılaştır ile iki bölümü sırayla dinle.
