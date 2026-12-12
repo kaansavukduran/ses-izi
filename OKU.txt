@@ -1,24 +1,24 @@
-Sesİzi 1.4 | Çevrimdışı ses incelemesi
+Sesİzi 1.5 | Çevrimdışı ses incelemesi
 
 Windows 10 veya 11 (x64)
 ZIP dosyasına sağ tıkla, Tümünü ayıkla seçeneğini seç.
-SesIzi-1.4-Windows-x64.exe dosyasına çift tıkla.
+SesIzi-1.5-Windows-x64.exe dosyasına çift tıkla.
 WebView2 gereklidir. EXE dijital olarak imzalanmadı. Uyarı alırsan güvenlik
 ayarlarını değiştirmeden SesIzi.html dosyasını Edge veya Chrome ile aç.
 
 Linux x86-64
 Güncel Chromium veya Google Chrome gerekir. İndirme klasöründe terminal aç.
 AppImage için şu iki komutu çalıştır.
-chmod +x SesIzi-1.4-Linux-x86_64.AppImage
-./SesIzi-1.4-Linux-x86_64.AppImage
-FUSE yoksa ./SesIzi-1.4-Linux-x86_64.AppImage --appimage-extract-and-run
+chmod +x SesIzi-1.5-Linux-x86_64.AppImage
+./SesIzi-1.5-Linux-x86_64.AppImage
+FUSE yoksa ./SesIzi-1.5-Linux-x86_64.AppImage --appimage-extract-and-run
 Debian veya Ubuntu'da alternatif olarak şu komutu kullan.
-sudo apt install ./SesIzi-1.4-Linux-x86_64.deb
+sudo apt install ./SesIzi-1.5-Linux-x86_64.deb
 Ardından uygulamalar menüsünde Sesİzi'ni aç.
 
 Android 8 ve üstü
 Güncel Android System WebView gerekir. Dosyalar > İndirilenler içinden
-SesIzi-1.4-Android.apk dosyasına dokun, Yükle ve ardından Aç'ı seç.
+SesIzi-1.5-Android.apk dosyasına dokun, Yükle ve ardından Aç'ı seç.
 Uygulama mağaza dışı bir test sürümüdür. İnternet izni istemez.
 Cihazın kuruluma izin vermiyorsa güvenlik ayarlarını değiştirmeden
 SesIzi.html dosyasını güncel bir masaüstü tarayıcıda deneyebilirsin.
@@ -41,10 +41,17 @@ Sağ üstte Ayarlar (Settings) düğmesinden dili, kontrastı ve yazı boyutunu
 değiştirebilirsin. Tercihler yerel depolama açıksa bu cihazda saklanır.
 
 English
-Windows: extract the ZIP, then open SesIzi-1.4-Windows-x64.exe (unsigned).
+Windows: extract the ZIP, then open SesIzi-1.5-Windows-x64.exe (unsigned).
 If WebView2 is unavailable, open SesIzi.html in Edge or Chrome.
 Linux: the commands above require a current Chrome or Chromium browser.
 Android: open the APK in Downloads, install, then open Sesİzi.
 Use Settings (Ayarlar) to switch to English. Select Open video or audio,
 then choose a section to play. Save a project before closing to keep notes.
 The score describes acoustic differences. It cannot identify lies.
+
+Konuşma temposu
+Ölçümlerin altındaki Konuşma temposu düğmesine bas. Ses vurguları, sesin
+yükselip alçalmasını sayar. Konuşma metnini yapıştırıp Tekrarları bul'a bas
+veya Metin aç ile TXT, SRT ya da VTT seç. Zamanlı tekrara dokunarak dinle.
+Kelime/dk tüm kayıt süresine göre hesaplanır. Tam metin kullan.
+İşlenmiş metin JSON projesine yazılır. Metni temizle ile çıkarabilirsin.

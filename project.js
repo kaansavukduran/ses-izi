@@ -14,6 +14,7 @@ export async function identify(file,progress){
 export function validate(input,identity,report){
   if(input?.format!=='sesizi' || input.version!==1 || !Array.isArray(input.marks) ||
      !Array.isArray(input.notes))throw Error('invalid')
+  if(input.transcript!=null && typeof input.transcript!=='string')throw Error('invalid')
   if(input.identity!==identity)throw Error('mismatch')
   const valid=t=>Number.isSafeInteger(t) && report.byStart.has(t)
   if(!valid(input.start) || !input.marks.every(valid) ||

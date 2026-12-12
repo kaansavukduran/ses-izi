@@ -1,3 +1,4 @@
+import {pulses} from './speech.js'
 // 50 ms frames. Estimate periodicity at 4 kHz using normalized autocorrelation.
 function pitch(data, n, x, corr) {
   x.fill(0)
@@ -170,5 +171,5 @@ export function analyze(frames){
     row.key=ranked[0];row.diff=diff
     row.score=Math.min(100,Math.round(100*Math.abs(diff[row.key])/scale[row.key]))
   }
-  return {duration,wave,base,rows,floor,pauses,samples}
+  return {duration,wave,base,rows,floor,pauses,samples,peaks:pulses(frames,floor)}
 }

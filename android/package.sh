@@ -20,7 +20,7 @@ jar cf "$work/classes.jar" -C "$work/classes" .
 "$bt/d8" --lib "$platform" --min-api 26 --output "$work/dex" "$work/classes.jar"
 (cd "$work/dex" && zip -q "$work/app.apk" classes.dex)
 "$bt/zipalign" -f -p 4 "$work/app.apk" "$work/aligned.apk"
-apk=dist/SesIzi-1.4-Android.apk
+apk=dist/SesIzi-1.5-Android.apk
 "$bt/apksigner" sign --ks "$SESIZI_KEYSTORE" --ks-pass "file:$SESIZI_PASSWORD_FILE" --ks-key-alias sesizi --out "$apk" "$work/aligned.apk"
 "$bt/apksigner" verify --verbose --print-certs "$apk"
 "$bt/zipalign" -c 4 "$apk"

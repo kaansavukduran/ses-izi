@@ -1,4 +1,4 @@
-# Sesİzi 1.4
+# Sesİzi 1.5
 
 Yerel video ve ses kayıtlarında **hangi anda ne değiştiğini** görmek, o anı dinlemek ve ölçümleri kaydetmek için Türkçe ve İngilizce çalışan çevrimdışı uygulama. Model, hesap, sunucu veya ağ bağlantısı gerektirmez. Yüz, konuşma içeriği, duygu ve doğruluk değerlendirmesi yapmaz.
 
@@ -86,3 +86,7 @@ Betik APK'yı oluşturur, hizalar, imzalar ve doğrular. GitHub'a gönderilen ka
 ## Tasarım ve bağımlılıklar
 
 [Terminal Kadıköy](https://github.com/kaansavukduran/terminalkadikoy/tree/a6f8863a647af30f40257531db94701d0845cb9f) üst araç çubuğu, bölüm paneli, koyu erik renkli çalışma alanı ve turuncu vurgu için referans oldu. Sayılarda Ubuntu Mono, arayüzde Manrope kullanılır. Tasarım kararları [DESIGN.md](DESIGN.md) içinde. Mediabunny, WebView2 yükleyicisi ve font bildirimleri [licenses](licenses/) altında ve uygulamadaki Lisanslar penceresinde bulunur.
+
+## Konuşma temposu
+
+**Konuşma temposu** ile 50 ms karelerde en az 5 dB yükselip düşen ve aralarında en az 150 ms olan ses tepeleri sayılır. Müzik ve gürültü de ölçüme girer. Kelime hızı için TXT, SRT, VTT ya da yapıştırılmış metin gerekir. Uygulama ses tanıma modeli kullanmaz. Tam metnin kelime sayısı kaydın dakika cinsinden süresine bölünür. Ardışık bir ila dört kelimelik dizilerde büyük ve küçük harfler arayüz diline göre eşleştirilir. İlk 100 tekrar grubunu görebilirsin. Zamanlar altyazı satırının başlangıcıdır. Metin 250.000 karakter ve dosya 1 MB ile sınırlıdır. İşlenmiş metin proje JSON dosyasına dahil olur. Paylaşmadan önce gerekirse temizle.

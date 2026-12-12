@@ -1,5 +1,6 @@
 import {t,isEnglish,percent,settings} from './preferences.js'
 import {demo as audioDemo, tones} from './scripts/tones.cjs'
+import {speechPanel} from './speech-ui.js'
 import {identify,validate,textCell} from './project.js'
 const $=id=>document.getElementById(id)
 const paths={
@@ -108,7 +109,7 @@ function processFile(file,isDemo=false){
   }catch{stop(t('Analiz başlatılamadı. Uygulamayı yeniden açıp dene.'))}
 }
 function replaceRecording(load){
-  if(marks.size || notes.size){
+  if(marks.size || notes.size || speech.dirty){
     $('confirmSwitch').showModal()
     $('proceed').onclick=()=>{$('confirmSwitch').close();load()}
   }else load()
@@ -321,6 +322,7 @@ function openReport(file,isDemo){
   source=file;identity=null;sample=isDemo
   $('projectButton').disabled=false
   $('compare').disabled=rows.length<2
+  speech.reset()
   notes.clear();marks.clear();filter=repeat=false
   $('repeat').setAttribute('aria-pressed',false)
   $('speed').value='1'
@@ -436,7 +438,7 @@ async function projectTask(run){
   }
 }
 $('exportProject').onclick=()=>projectTask(()=>{
-  const json=JSON.stringify({format:'sesizi',version:1,identity,start:current.start,marks:[...marks],notes:[...notes]})
+  const json=JSON.stringify({format:'sesizi',version:1,identity,start:current.start,marks:[...marks],notes:[...notes],transcript:speech.saved||undefined})
   if(new Blob([json]).size>8000000)throw Error('size')
   if(window.SesIziAndroid)window.SesIziAndroid.saveProject(json)
   else download(json,'SesIzi-proje.json','application/json')
@@ -450,7 +452,9 @@ $('projectFile').onchange=()=>{
   projectTask(async()=>{
     if(file.size>8000000)throw Error('size')
     const incoming=validate(JSON.parse(await file.text()),identity,report)
+    speech.read(incoming.transcript??'')
     const restore=()=>{
+      speech.reset(incoming.transcript??'')
       marks.clear();notes.clear()
       for(const start of incoming.marks)marks.add(start)
       for(const [start,text] of incoming.notes)notes.set(start,text)
@@ -462,7 +466,7 @@ $('projectFile').onchange=()=>{
       $('project').close()
       toast(t('Proje açıldı.'))
     }
-    if(marks.size || notes.size){
+    if(marks.size || notes.size || speech.dirty){
       $('projectMessage').textContent=incoming.notes.length+t(' not ve ')+incoming.marks.length+t(' işaret mevcut incelemenin yerini alacak.')
       $('restoreActions').hidden=false
       $('restore').onclick=restore
@@ -515,6 +519,7 @@ $('playPair').onclick=()=>{
 }
 $('comparison').onclose=endPair
 
+const speech=speechPanel({video,report:()=>report,clock,fmt,goTo})
 settings(changed=>{
   if(!report)return
   if(changed){

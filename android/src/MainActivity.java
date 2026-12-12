@@ -52,11 +52,12 @@ public final class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> result, FileChooserParams params) {
                 if(pending!=null) pending.onReceiveValue(null);
                 pending=result;
-                boolean project=false;
+                boolean project=false, transcript=false;
                 for (String type:params.getAcceptTypes()) {
+                    if(type.contains("text/") || type.contains("srt") || type.contains("vtt"))transcript=true;
                     if(type.contains("json"))project=true;
                 }
-                String[] types=project?new String[]{"application/json","text/plain","application/octet-stream"}:new String[]{"audio/*","video/*"};
+                String[] types=transcript?new String[]{"text/*","application/x-subrip","application/octet-stream"}:project?new String[]{"application/json","text/plain","application/octet-stream"}:new String[]{"audio/*","video/*"};
                 Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                     .putExtra(Intent.EXTRA_MIME_TYPES,types)

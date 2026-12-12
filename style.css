@@ -199,3 +199,9 @@ html[data-theme=contrast]{--bg:#000;--panel:#080808;--lift:#111;--muted:#fff;--l
  .large .row b,.large .row .noteLabel{grid-column:1;grid-row:auto}
  .large #ticks span:not(:first-child):not(:last-child){display:none}
 }
+.finding{font:1.125rem/1.4 var(--mono);color:var(--accent)}
+#words{display:block;width:100%;margin-top:6px}
+#speechDialog label{display:block;margin-top:16px}
+#hits{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#hits button,#hits p{overflow-wrap:anywhere;max-width:100%;min-width:0}
+#hits p{margin:0;padding:7px 10px;background:var(--lift);border-radius:6px}

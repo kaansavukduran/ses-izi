@@ -61,13 +61,27 @@
 <div class="readings">
 <div class="line"><h2>Ölçümler</h2><span id="selected"></span></div>
 <table><thead><tr><th scope="col">Ölçüm</th><th scope="col">Bu bölüm</th><th scope="col">Tipik</th></tr></thead><tbody id="metrics"></tbody></table>
-<div class="line reviewTools"><button id="editNote">Not ekle</button><button id="compare">A/B karşılaştır</button></div>
+<div class="line reviewTools"><button id="editNote">Not ekle</button><button id="speech">Konuşma temposu</button><button id="compare">A/B karşılaştır</button></div>
 <p id="notePreview" hidden></p>
 </div>
 </div>
-<button id="jump">Bölümlere git ↓</button><div class="foot"><p>Puan ses değişimini gösterir. Birinin yalan söylediğini belirleyemez.</p><button class="link" id="legal">Sesİzi 1.4 · <span>Lisanslar</span></button></div>
+<button id="jump">Bölümlere git ↓</button><div class="foot"><p>Puan ses değişimini gösterir. Birinin yalan söylediğini belirleyemez.</p><button class="link" id="legal">Sesİzi 1.5 · <span>Lisanslar</span></button></div>
 </section>
 </main>
+<dialog id="speechDialog" aria-labelledby="speechTitle">
+<div class="title"><h2 id="speechTitle">Konuşma temposu</h2><button class="closeDialog" aria-label="Kapat"><i data-icon="close"></i></button></div>
+<p id="rhythm" class="finding"></p>
+<p>Ses vurguları ritmi yaklaşık gösterir. Müzik ve gürültü de sayılabilir.</p>
+<p>Kaydın tamamı için kelime hızını ve art arda tekrarları görmek üzere konuşma metni ekle. Zamanlı altyazıda tekrara dokunarak ilgili satıra gidebilirsin.</p>
+<div class="line tools"><button id="loadWords">Metin aç</button><span>TXT · SRT · VTT</span></div>
+<input hidden type="file" id="wordFile" accept=".txt,.srt,.vtt,text/plain,text/vtt">
+<label for="words">Konuşma metni</label>
+<textarea id="words" rows="4" maxlength="250000"></textarea>
+<div class="line tools"><button class="primary" id="readWords">Tekrarları bul</button><button id="clearWords">Metni temizle</button></div>
+<p id="textError" role="alert"></p><p id="textSummary" role="status" class="finding"></p>
+<div id="hits"></div>
+<p>İşlenen metin, projeyi kaydettiğinde JSON dosyasına eklenir. Sınır 250.000 karakter.</p>
+</dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
 <div class="title"><h2 id="settingsTitle">Ayarlar</h2><button class="closeDialog" aria-label="Kapat"><i data-icon="close"></i></button></div>
 <label class="field" for="language">Dil<select id="language"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select></label>
@@ -99,12 +113,12 @@
 <table><thead><tr><th scope="col">Ölçüm</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody id="pairMetrics"></tbody></table>
 <div class="line tools"><button id="playPair" class="primary">A ve B’yi dinle</button><span id="pairStatus" role="status"></span></div>
 </dialog>
-<dialog id="confirmSwitch" aria-label="Kayıt değiştir"><h2>Başka bir kayıt açılsın mı?</h2><p>Yeni kayıt açıldığında mevcut notlar ve işaretler silinir. Saklamak için geri dönüp Proje menüsünden kaydet.</p><br><div class="line"><button onclick="this.closest('dialog').close()">Geri dön</button><button class="primary" id="proceed">Devam et</button></div></dialog>
+<dialog id="confirmSwitch" aria-label="Kayıt değiştir"><h2>Başka bir kayıt açılsın mı?</h2><p>Yeni kayıt açıldığında mevcut notlar, metin ve işaretler silinir. Saklamak için geri dönüp Proje menüsünden kaydet.</p><br><div class="line"><button onclick="this.closest('dialog').close()">Geri dön</button><button class="primary" id="proceed">Devam et</button></div></dialog>
 <dialog id="loading" aria-labelledby="busyTitle"><h2 id="busyTitle">Ses inceleniyor</h2><p id="fileName"></p>
 <progress aria-labelledby="busyTitle" id="progress"></progress><p id="status" role="status"></p><button id="cancel">İptal et</button></dialog>
 <div id="toast" role="status" hidden></div>
 <dialog id="guide" aria-labelledby="guideTitle"><div class="title"><h2 id="guideTitle">Puan nasıl hesaplanır?</h2><button class="ghost" aria-label="Kapat" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div>
-<p>Dosya cihazında kalır. Uygulama yapay zekâ kullanmaz. Görüntüyü, yüzleri veya kelimeleri yorumlamaz. Ana ses izinde kanalların gücünü ayrı ölçer. Perde için her karede en güçlü kanalı kullanır. Örnek videoda dönen kaset makaraları ve bir sayaç var. Konuşma yok. Sekiz test tonunun üçüncüsünde uzayan sessizlik, beşincisinde ince ses, altıncısında ses artışı duyulur.</p>
+<p>Dosya cihazında kalır. Uygulama yapay zekâ kullanmaz. Eklediğin metindeki tekrarları sayar. Ana ses izinde kanalların gücünü ayrı ölçer. Perde için her karede en güçlü kanalı kullanır. Örnek videoda dönen kaset makaraları ve bir sayaç var. Konuşma yok. Sekiz test tonunun üçüncüsünde uzayan sessizlik, beşincisinde ince ses, altıncısında ses artışı duyulur.</p>
 <div class="line tools"><button id="videoDemo">Örnek video</button><button id="oldDemo">Önceki ses örneği</button></div>
 <p>Her 5 saniye için üç ölçüm yapılır. “Tipik” sütunu, o ölçümün alınabildiği tam bölümlerin ortanca değeridir.</p>
 <p><b>Ses seviyesi</b> duyulabilir kısımların ortanca seviyesidir (dBFS). <b>Sessizlik</b> en az 0,35 saniyelik düşük ses aralıklarının bölümdeki payıdır. Eşik, kayıttaki 50 ms ölçümlerinin 90. yüzdelik değerinin 25 dB altıdır ve −70 dBFS altına inmez. <b>Perde</b> düzenli titreşimlerdeki tahmini temel frekanstır (Hz).</p>
