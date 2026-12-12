@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+*.syso
+*.apk
+*.jks
+*.p12
+*.keystore
+*.pem
+*.key
+*.env
+*.idsig
+__pycache__/

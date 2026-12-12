@@ -1,0 +1,22 @@
+Sesİzi 1.0  |  Windows 10 ve 11, 64 bit (x64)
+
+1. ZIP dosyasına sağ tıkla ve Tümünü ayıkla seçeneğini kullan.
+2. Açılan klasörde SesIzi-1.0-Windows-x64.exe dosyasına çift tıkla.
+   Kurulum gerekmez. Güncel Microsoft Edge WebView2 çalışma zamanı gerekir.
+   Bu sürüm dijital olarak imzalanmamıştır. Güvenlik uyarısı alırsan
+   veya WebView2 yoksa SesIzi.html dosyasını Edge veya Chrome ile aç.
+3. Örneği dene düğmesini seç. Test sesinde 00:10 ile 00:15 arasının
+   94 puanla ilk sırada görünmesi beklenir.
+4. Yeni dosya > Dosya seç yoluyla bir video seç veya dosyayı alana bırak.
+   En yaygın uyumlu biçim H.264 görüntü ve AAC ses içeren MP4 dosyasıdır.
+   Oynatma ve çözümleme desteği bilgisayardaki kodeklere göre değişir.
+5. Listedeki bir satıra tıkla. Oynatıcı o anı açar. CSV indir ile sonuçları
+   tablo olarak kaydedebilirsin. Yeni dosya açılınca önceki rapor kapanır.
+
+Sesİzi, ses kaydını cihazda işler. Yapay zekâ, üyelik ve sunucu kullanmaz.
+Sadece sesin değişimini ölçer. Puan yalan, stres veya niyet göstergesi değildir.
+Puan için en az üç tam beş saniyelik bölümde ölçülebilir ses gerekir.
+Yöntem için Nasıl çalışır? düğmesini kullan. Lisanslar ekranın altındadır.
+
+Windows uygulaması Linux üzerinden derlenmiştir. Windows üzerinde çalıştırılmadı.
+Çevrimdışı Chromium testlerinde MP4 ve WebM analizi, oynatma ve CSV çıktısı doğrulandı.
