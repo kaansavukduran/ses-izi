@@ -5,7 +5,7 @@ import tempfile, subprocess, shutil
 
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as playwright:
     browser=playwright.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
-    page=browser.new_page(offline=True)
+    page=browser.new_page(offline=True,locale='tr-TR')
     page.route('http://localhost/', lambda r:r.fulfill(path='dist/SesIzi.html',content_type='text/html'))
     page.goto('http://localhost/')
     expect(page.locator('#results')).to_be_visible()

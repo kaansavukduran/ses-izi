@@ -44,3 +44,11 @@ Linux x86-64, AMD EPYC 9V74, Node 24. Her satır 16 kHz mono 180 Hz sinyal ile a
 ## 1.3 • 12 Aralık 2026
 
 Örnek video 40 saniye, 768 × 432, VP9 ve Opus. Tasarım ve test tonları projede üretildi. Çevrimdışı video, önceki ses örneği, CSV, A/B ve proje doğrulama akışları korunuyor. Derlemede assets/sample.webm pakete gömülüyor. Klip yeniden üretimi için FFmpeg ve @napi-rs/canvas kurulu ortamda node scripts/render-demo.cjs kullanılır. APK versionCode 13. Linux başlatıcıları, ortak Chromium testleri ve sürüm paketleri kontrol edildi. Cihaz testi bitene kadar ön sürüm.
+
+## 1.4 • 12 Aralık 2026
+
+1.3 uygulama kaydı 6d85dd2 ve GitHub ön sürümü v1.3.0 üzerinden devam edildi. 1.4.0 APK versionCode 14, öncekiyle aynı sertifika. GitHub Releases girişleri indirilebilir dosyaları paketler dalındaki sabit commit adreslerine bağlar. Her sürümün kendi SHA256SUMS dosyası var. Anahtar ve parola Git’e eklenmez.
+
+- Ortak çekirdek için 7 ölçüm testi, iki dilde Chromium akışı, klavye, altyazı, yüksek kontrast, %200 yazı, dar ekran ve tercihler yeniden yükleme testi geçti. 25 saniyelik MP4 ve WebM ölçümleri 80 ve 79. 40 saniyelik kontrol videosunun 10–15 saniye aralığı 94.
+- Çevrimdışı Chromium'da 5, 30 ve 90 dakikalık WAV açılışları sırasıyla 0,32, 1,33 ve 2,84 saniye. İptalden 5 dakikalık rapora geçiş 0,28 saniye. Mobil donanım için süre tahmini yapılmadı.
+- Windows ve Linux go vet, Linux paket içerik kontrolü, Android imzası, ortak HTML ve beş indirmenin SHA-256 denetimi geçti. Sağlanan paketler GitHub Actions altında Platform checks ile yeniden denenebilir.

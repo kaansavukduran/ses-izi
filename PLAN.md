@@ -44,3 +44,11 @@ Kullanıcı bir röportajı cihazında açabilmeli, kaydın geneline göre farkl
 ## Sürüm kontrolü
 
 Her aday için npm test, Go denetimi, paket içerik eşleştirmesi, APK imza kontrolü, temiz kurulum ve önceki sürümden geçiş sonuçlarını ayrı raporla. Android'de geri dönüş gerektiğinde eski çalışan kaynakla daha yüksek versionCode kullanan düzeltme paketi üret. Masaüstünde önceki taşınabilir dosya saklanabilir. Kullanıcı dosyalarını veya işaret raporlarını temizleme.
+
+## 1.3 ve 1.4 • Video ve erişilebilirlik
+
+- [x] 1.3 • Uygulamaya özgün, altyazılı, 40 saniyelik çevrimdışı video ekle. Örnek sesi yardımda tut.
+- [x] 1.4 • Türkçe, İngilizce, yüksek kontrast, %100–200 yazı boyutu, klavye ve yerel ayar saklama.
+- [x] 1.4 • Ayar değişiminde işaret ve not koruması. İki dilde dar ekranlar ve otomatik erişilebilirlik denetimi.
+- [x] Üretilen sürüm paketlerini doğrudan test eden GitHub Actions iş akışı.
+- [ ] Yayın eşiği • P0 cihaz matrisi, fiziksel telefonda uzun dosyalar, NVDA ve TalkBack. Bu doğrulamalar tamamlanana kadar her sürüm GitHub'da ön sürüm olarak kalır.

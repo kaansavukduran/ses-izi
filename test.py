@@ -4,7 +4,7 @@ import shutil
 
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
-    page=browser.new_page(viewport={'width':1280,'height':818},offline=True)
+    page=browser.new_page(viewport={'width':1280,'height':818},offline=True,locale='tr-TR')
     errors,net=[],[]
     page.on('pageerror',lambda m: errors.append(str(m)))
     page.on('request',lambda req:net.append(req.url) if req.url.startswith('http') else None)
@@ -32,6 +32,7 @@ with sync_playwright() as p:
         if w==390:
             audit()
         if w in (390,1280):
+            page.wait_for_function('document.querySelector("video").readyState >= 2 && !document.querySelector("video").seeking')
             page.screenshot(path='dist/ekran-'+str(w)+'.png',full_page=True)
     page.click('#editNote')
     page.fill('#noteText','=1+2; İstanbul "İzi"')

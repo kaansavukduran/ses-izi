@@ -34,6 +34,7 @@ public final class MainActivity extends Activity {
         }
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
         settings.setBlockNetworkLoads(true);
@@ -76,14 +77,14 @@ public final class MainActivity extends Activity {
             web.loadDataWithBaseURL(PAGE,data.toString("UTF-8"),"text/html","UTF-8",PAGE);
         } catch(IOException e){
             TextView error=new TextView(this);
-            error.setText("Sesİzi açılamadı. Uygulamayı yeniden kurmayı dene.");
+            error.setText("Sesİzi açılamadı. Uygulamayı yeniden kurmayı dene. / Try reinstalling Sesİzi.");
             setContentView(error);
         }
     }
 
     public final class Export {
         @JavascriptInterface public void saveReport(String csv){
-            if (csv==null || !csv.startsWith("\uFEFFBaşlangıç (sn);") || csv.length()>8000000) {
+            if (csv==null || (!csv.startsWith("\uFEFFBaşlangıç (sn);") && !csv.startsWith("\uFEFFStart (s);")) || csv.length()>8000000) {
                 status("Rapor kaydedilemedi.");return;
             }
             save(csv,"text/csv","SesIzi-olcumler.csv");

@@ -62,15 +62,23 @@ jobs:
           sudo dpkg -i ./*.deb
           command -v xwininfo || sudo apt-get install -y x11-utils
           chmod +x ./*.AppImage
-          export DISPLAY=:99
-          Xvfb :99 -screen 0 1440x900x24 &
+          # Use the runner's browser with a disposable profile for each launcher.
+          export TEST_BROWSER=$(command -v google-chrome-stable)
+          bin=$(mktemp -d)
+          printf '%s\n' '#!/bin/sh' 'exec "$TEST_BROWSER" --no-first-run --user-data-dir="$CHROME_USER_DATA_DIR" "$@"' > "$bin/google-chrome-stable"
+          chmod +x "$bin/google-chrome-stable"
+          export PATH="$bin:$PATH"
+          display=90
           for launcher in "sesizi" "$(echo ./*.AppImage) --appimage-extract-and-run"; do
+            display=$((display+1))
+            export DISPLAY=:$display
+            Xvfb "$DISPLAY" -screen 0 1440x900x24 &
             export CHROME_USER_DATA_DIR=$(mktemp -d)
             $launcher >/tmp/launch.log 2>&1 &
             pid=$!
             sleep 8
             xwininfo -root -tree > /tmp/tree
-            if ! grep -E 'Ses.{1,4}zi' /tmp/tree; then
+            if ! grep -E 'Ses.{1,4}zi .*analysis|Ses.{1,4}zi .*ses analizi' /tmp/tree; then
               echo "::error::$(head -c 500 /tmp/launch.log | tr '\n' ' ') $(head -c 600 /tmp/tree | tr '\n' ' ')"
               exit 1
             fi

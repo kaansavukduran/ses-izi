@@ -17,3 +17,7 @@ Zaman çizelgesinde turuncu geçen süreyi, beyaz oynatma konumunu, koyu vurgulu
 ## 1.2 inceleme akışı
 
 Not ekleme ve karşılaştırma düğmeleri seçili zaman aralığını gösteren tablonun altında. Listeye yansıyan notlar tek satırda kısalır, notun tamamı ölçümlerin altında yer alır. Düzenleme sırasında oynatma durur. Proje işlemleri tüm kaydı etkilediği için üst araç çubuğundadır. Aktarılan proje doğrulanmadan açık çalışmanın notları ve işaretleri değiştirilmez. A/B tablosu iki bölümü aynı birimle gösterir ve eksik değerleri çizgiyle belirtir.
+
+## 1.4 • Okuma ve karşılaştırma
+
+Örnek video, kaynağı belli test tonlarının nasıl puanlandığını gösterir. Ses değişiminin nedeni puanla aynı alanda kalır. Ayarlar araç çubuğunun sonunda açılır. Uygulama dilini değiştirmek medya zamanını, bölüm seçimini ve kullanıcının notunu korur. Yüksek kontrastta zemin sadeleşir. Büyük yazıda yan yana sığmayan ölçümler alt alta geçer. Sesli bildirim için oynatıcının her saniyesi yerine seçili bölüm ve puanı kullanılır.

@@ -13,6 +13,7 @@
 <button id="projectButton" disabled>Proje</button>
 <button id="save" disabled><i data-icon="save"></i>CSV indir</button>
 <button id="info" aria-label="Nasıl çalışır?"><i data-icon="help"></i><span>Nasıl çalışır?</span></button>
+<button id="openSettings" aria-label="Ayarlar"><i data-icon="settings"></i><span>Ayarlar</span></button>
 </header>
 <input type="file" id="file" accept="video/*,audio/*,.mkv,.m4a,.mov" hidden>
 <div id="drop" hidden>Ses veya video dosyasını bırak</div>
@@ -27,7 +28,7 @@
 </div>
 <div id="list"></div>
 <div id="pager" class="line" hidden><button id="prevPage">Önceki</button><span id="page"></span><button id="nextPage">Sonraki</button></div>
-<div class="asideBottom"><p>Dosyanı buraya bırakabilir veya <strong>Dosya aç</strong> ile seçebilirsin.</p><button id="reset" class="link">Örnek videoya dön</button></div>
+<div class="asideBottom"><p>Buraya video veya ses dosyası bırakabilirsin.</p><button id="reset" class="link">Örnek videoya dön</button></div>
 </aside>
 <section class="desk">
 <div class="console">
@@ -39,7 +40,7 @@
 <div id="playerError" hidden>Bu biçim burada oynatılamıyor. Ölçümleri inceleyebilir veya MP4 (H.264/AAC) deneyebilirsin.</div>
 </div>
 <div id="focus">
-<h2>Değişim puanı</h2>
+<h2>Değişim puanı</h2><span class="sr" id="spoken" role="status"></span>
 <div class="scoreline"><b id="score"></b><span>/ 100</span></div>
 <h3 id="caption"></h3><p id="reason"></p>
 </div>
@@ -64,9 +65,18 @@
 <p id="notePreview" hidden></p>
 </div>
 </div>
-<button id="jump">Bölümlere git ↓</button><div class="foot"><p>Puan ses değişimini gösterir. Birinin yalan söylediğini belirleyemez.</p><button class="link" id="legal">Sesİzi 1.3 · Lisanslar</button></div>
+<button id="jump">Bölümlere git ↓</button><div class="foot"><p>Puan ses değişimini gösterir. Birinin yalan söylediğini belirleyemez.</p><button class="link" id="legal">Sesİzi 1.4 · <span>Lisanslar</span></button></div>
 </section>
 </main>
+<dialog id="settings" aria-labelledby="settingsTitle">
+<div class="title"><h2 id="settingsTitle">Ayarlar</h2><button class="closeDialog" aria-label="Kapat"><i data-icon="close"></i></button></div>
+<label class="field" for="language">Dil<select id="language"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select></label>
+<label class="field" for="theme">Görünüm<select id="theme"><option value="dark">Koyu</option><option value="contrast">Yüksek kontrast</option></select></label>
+<div class="field"><label for="size">Yazı boyutu</label><output for="size" id="sizeValue"></output></div>
+<input id="size" type="range" min="100" max="200" step="5" value="100">
+<div class="line tools"><button id="normalSize">Varsayılan boyut</button><button id="done" class="primary closeDialog">Bitti</button></div>
+<p id="persist" role="status">Ayarlar bu cihazda saklanır.</p>
+</dialog>
 <dialog id="project" aria-labelledby="projectTitle">
 <div class="title"><h2 id="projectTitle">İnceleme projesi</h2><button class="closeDialog" aria-label="Kapat"><i data-icon="close"></i></button></div>
 <p id="summary"></p>
@@ -91,9 +101,9 @@
 </dialog>
 <dialog id="confirmSwitch" aria-label="Kayıt değiştir"><h2>Başka bir kayıt açılsın mı?</h2><p>Yeni kayıt açıldığında mevcut notlar ve işaretler silinir. Saklamak için geri dönüp Proje menüsünden kaydet.</p><br><div class="line"><button onclick="this.closest('dialog').close()">Geri dön</button><button class="primary" id="proceed">Devam et</button></div></dialog>
 <dialog id="loading" aria-labelledby="busyTitle"><h2 id="busyTitle">Ses inceleniyor</h2><p id="fileName"></p>
-<progress id="progress"></progress><p id="status" role="status"></p><button id="cancel">İptal et</button></dialog>
+<progress aria-labelledby="busyTitle" id="progress"></progress><p id="status" role="status"></p><button id="cancel">İptal et</button></dialog>
 <div id="toast" role="status" hidden></div>
-<dialog id="guide"><div class="title"><h2>Puan nasıl hesaplanır?</h2><button class="ghost" aria-label="Kapat" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="title"><h2 id="guideTitle">Puan nasıl hesaplanır?</h2><button class="ghost" aria-label="Kapat" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div>
 <p>Dosya cihazında kalır. Uygulama yapay zekâ kullanmaz. Görüntüyü, yüzleri veya kelimeleri yorumlamaz. Ana ses izinde kanalların gücünü ayrı ölçer. Perde için her karede en güçlü kanalı kullanır. Örnek videoda dönen kaset makaraları ve bir sayaç var. Konuşma yok. Sekiz test tonunun üçüncüsünde uzayan sessizlik, beşincisinde ince ses, altıncısında ses artışı duyulur.</p>
 <div class="line tools"><button id="videoDemo">Örnek video</button><button id="oldDemo">Önceki ses örneği</button></div>
 <p>Her 5 saniye için üç ölçüm yapılır. “Tipik” sütunu, o ölçümün alınabildiği tam bölümlerin ortanca değeridir.</p>
@@ -103,7 +113,7 @@
 <p>En az üç tam bölümde ses seviyesi ölçülemezse puan verilmez. Eksik ölçümler çizgiyle gösterilir. Yarım kalan son bölüm puanlanmaz. En iyi sonuç için tek konuşmacılı ve arka plan müziği olmayan kayıt kullan.</p>
 <p>Bir bölümü kaydetmek için İşaretle düğmesini kullan. Notlar ve işaretler CSV dosyasına eklenir. Aynı kayıtla devam edebilmek için Proje menüsünden JSON dosyasını kaydet. Kaydetmediğin notlar ve işaretler uygulama kapandığında silinir.</p>
 <p>Bilgisayarda boşluk çubuğu oynatır veya duraklatır. Sol ve sağ oklar önceki ve sonraki bölüme gider. Bu kısayollar düğme, liste veya kaydırıcı odaktayken devre dışıdır.</p></dialog>
-<dialog id="licenses"><div class="title"><h2>Lisanslar</h2><button class="ghost" aria-label="Kapat" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div><!--licenses--></dialog>
+<dialog id="licenses" aria-label="Lisanslar"><div class="title"><h2>Lisanslar</h2><button class="ghost" aria-label="Kapat" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div><!--licenses--></dialog>
 <script id="sampleData" type="text/plain">/*sample*/</script>
 <script id="worker" type="text/plain">/*worker*/</script>
 <script>/*main*/</script>

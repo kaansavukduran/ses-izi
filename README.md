@@ -1,14 +1,18 @@
-# Sesİzi 1.3
+# Sesİzi 1.4
 
-Yerel video ve ses kayıtlarında **hangi anda ne değiştiğini** görmek, o anı dinlemek ve ölçümleri kaydetmek için çevrimdışı Türkçe uygulama. Model, hesap, sunucu veya ağ bağlantısı gerektirmez. Yüz, konuşma içeriği, duygu ve doğruluk değerlendirmesi yapmaz.
+Yerel video ve ses kayıtlarında **hangi anda ne değiştiğini** görmek, o anı dinlemek ve ölçümleri kaydetmek için Türkçe ve İngilizce çalışan çevrimdışı uygulama. Model, hesap, sunucu veya ağ bağlantısı gerektirmez. Yüz, konuşma içeriği, duygu ve doğruluk değerlendirmesi yapmaz.
 
-![Örnek test sesinin masaüstünde incelenmesi](docs/masaustu.png)
+![Örnek videonun masaüstünde incelenmesi](docs/masaustu.png)
 
 [Telefon görünümü](docs/telefon.png) · [Kurulum ve kullanım](OKU.txt) · [Yol haritası](PLAN.md) · [Forge devir kaydı](FORGE.md)
+
+[Ön sürümler ve indirme bağlantıları](https://github.com/kaansavukduran/ses-izi/releases) · [40 saniyelik örnek video](assets/sample.webm)
 
 ## Kullanım
 
 İlk açılışta kırk saniyelik bir kaset videosu yüklenir. Videoda konuşma yoktur. Oynatıcıdaki altyazı menüsünden test tonlarını ve sessiz aralıkları takip edebilirsin. Yardımdan önceki ses örneğine geçebilirsin. **Video veya ses aç** ile MP4, WebM, MOV, WAV veya MP3 seç. Biçim desteği sistemin kodeklerine bağlıdır. En yaygın video seçeneği H.264 ve AAC içeren MP4'tür. Bir bölüme bastığında oynatıcı o ana gider. Tekrar düğmesi ve 0,5× ile 2× arasındaki hız seçenekleriyle ayrıntıları dinleyebilirsin. **İşaretle** ile önemli anları seç. **CSV indir** tüm bölümleri, notları ve işaretleri birlikte kaydeder.
+
+Sağ üstteki **Ayarlar** düğmesiyle Türkçe veya English seçebilir, yüksek kontrastı açabilir ve yazıları %200’e kadar büyütebilirsin. İlk açılışta İngilizce sistemler İngilizce, diğerleri Türkçe açılır. Tercihler bu cihazdaki uygulama veya tarayıcı profilinde saklanır. Yerel depolama engelliyse tercihler oturum sonunda kaybolabilir.
 
 ### Kaldığın yerden devam et
 
@@ -40,7 +44,7 @@ Her fark kendi sınırına bölünür. En büyük oran 100 ile çarpılır, yuva
 | Windows x64 | Taşınabilir EXE | Windows 10/11 ve WebView2 |
 | Tarayıcı | Tek HTML | Güncel masaüstü Chrome, Chromium veya Edge |
 
-Paketler aynı HTML, çözümleyici ve arayüzü kullanır. Android'de sistem dosya seçicisi yalnız kullanıcının seçtiği kaydı açar. CSV konumu da kullanıcıya sorulur. APK internet veya geniş depolama izni istemez. Masaüstü sürümü analiz geçmişi tutmaz. Linux başlatıcısı uygulama HTML'sini kullanıcı önbelleğine yazar. Android ve masaüstü işletim sistemleri kendi dosya geçmişlerini tutabilir.
+Paketler aynı HTML, çözümleyici ve arayüzü kullanır. Android'de sistem dosya seçicisi yalnız kullanıcının seçtiği kaydı açar. CSV konumu da kullanıcıya sorulur. APK internet veya geniş depolama izni istemez. Masaüstü sürümü analiz geçmişi tutmaz. Windows ve Linux başlatıcıları uygulama HTML'sini kullanıcı önbelleğine yazar. Android ve masaüstü işletim sistemleri kendi dosya geçmişlerini tutabilir.
 
 ## Geliştirme
 
