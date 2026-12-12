@@ -59,3 +59,16 @@ Her aday için npm test, Go denetimi, paket içerik eşleştirmesi, APK imza kon
 - [x] [Otomatik platform denemesi](https://github.com/kaansavukduran/ses-izi/actions/runs/49032301988) Windows Server 2025 üzerinde WebView2 açılışı, Ubuntu 24.04 üzerinde DEB ve AppImage açılışı ve Android 15 emülatörü ile geçti.
 - [x] Emülatörde uçak modu, APK üzerine güncelleme, video oynatma, yön değişimi, iptal, MP4 seçimi, CSV ve JSON çıktısı doğrulandı.
 - [ ] [Fiziksel cihaz kontrollerini](docs/cihaz-testi.md) tamamla. Bu kayıtlar emülatör veya otomatik erişilebilirlik denetimi ile kapatılmaz.
+
+## 1.5 ve 1.6 • Ek inceleme araçları
+
+- [x] 1.5 • Ses tepelerini say. Kullanıcının eklediği konuşma metninden hız ve ardışık tekrarları çıkar. SRT ve VTT tekrarlarını oynatıcıya bağla. Proje dosyalarında metni isteğe bağlı sakla.
+- [x] 1.6 • İşaretlenen bölgelerde baş ve gövde yer değiştirmesi, ağız ve kaş çevresi doku farkı, kısa iki göz değişimleri ve dakikalık aday sayısı. Zamanlara geri dönme ve ayrı CSV.
+- [x] Ses kanalı olmayan videoda isteğe bağlı puansız inceleme. İptalde önceki kaydı koruma.
+- [x] DEB kurulumunu Debian 13 kapsayıcısında dene. Ubuntu 24.04'te FUSE ile ve çıkararak AppImage başlat.
+- [x] Windows Server 2025 üzerinde NVDA'nın odak değişimlerinde dosya açma ve CSV düğmelerini seslendirme kuyruğuna aldığını kontrol et.
+- [ ] Fiziksel Android cihazında uzun kayıt, dokunma ve TalkBack. Windows 11 x64 üzerinde gerçek kullanıcı profiliyle açılış ve tam NVDA akışı.
+- [ ] Güvenilir kod imzalama sertifikasıyla Windows paketi üret. Zaman damgası ve imzayı yeniden indirilen pakette doğrula.
+- [ ] Gerçek yüz görüntülerinde hataları ölç. Sabit kamera ve kontrollü klip testleri tek başına gerçek dünya geçerliği sağlamaz.
+- [ ] Kararlı yayın için cihaz sonuçlarını belgele. Mevcut tüm ön sürümler ve ekleri korunur.
+- [x] [Android 15 emülatöründe](https://github.com/kaansavukduran/ses-izi/actions/runs/49038197103) 1.5 üzerine 1.6 kur, 5, 30, 90 dakikalık MP4'lerde açılmış raporu doğrula ve TalkBack'in dosya açma ve CSV etiketlerini sentezleyiciye gönderdiğini sınayarak kaydet.

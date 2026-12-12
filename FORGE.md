@@ -63,3 +63,33 @@ Linux x86-64, AMD EPYC 9V74, Node 24. Her satır 16 kHz mono 180 Hz sinyal ile a
 - [Son ortak koşu](https://github.com/kaansavukduran/ses-izi/actions/runs/49032301988) test kaydı 4244d26 ile tamamlandı. Beş paket özeti, Windows, Ubuntu ve Android olmak üzere dört iş de geçti. Ubuntu testi uygulama belgesinin başlığını bekliyor.
 - [Android 15, API 35, x86-64 emülatörü](https://github.com/kaansavukduran/ses-izi/actions/runs/49032301988/job/150818964452) uçak modunda 1.3.0 kurulumunu ve kaldırmadan 1.4.0 güncellemesini geçti. Örnek video oynatıldı. Duraklatılan zaman yatay ve dikey geçişten ve dosya seçimini iptalden sonra aynı kaldı. Android dosya seçicisinde İndirilenler içindeki MP4 seçildi. 00:10 konumu ve 80 puan doğrulandı. Üretilen CSV'nin satırları, işaret, puan ve JSON'da işaretli bölüm denetlendi. İşlem sonundaki uygulama süreci PSS 73.486 KiB, RSS 206.776 KiB. Bunlar anlık değerlerdir. Uzun dosyada tepe bellek ölçümü ve WebView alt süreçleri kapsam dışındadır.
 - Sonraki kabul adımı [fiziksel cihaz deneyi](docs/cihaz-testi.md). Fiziksel Android, Windows 11, Linux FUSE ve Debian, mobil uzun kayıtlar, NVDA ve TalkBack için sonuç bekleniyor. Kararlı sürüm yayımlanmadı.
+
+## 1.5 ve 1.6 • 12 Aralık 2026
+
+- [v1.5.0](https://github.com/kaansavukduran/ses-izi/releases/tag/v1.5.0) kaynak 658f630. Ses zarfı tepeleri, konuşma metni, zamanlı tekrarlar ve proje geri yükleme. [Platform testleri](https://github.com/kaansavukduran/ses-izi/actions/runs/49036066157) ve [NVDA odak denemesi](https://github.com/kaansavukduran/ses-izi/actions/runs/49036486003) geçti.
+- [v1.6.0](https://github.com/kaansavukduran/ses-izi/releases/tag/v1.6.0) kaynak 382765b. Elde seçilen bölgelerde doku ve konum, göz kırpma adayı, görüntü raporu ve ses kanalı olmayan video desteği. [İndirmeler](https://github.com/kaansavukduran/ses-izi/actions/runs/49036838055) yeniden indirilerek SHA-256 karşılaştırması yapıldı. Önceki Android sertifikası korundu.
+- 13 birim testi, çevrimdışı Chromium, iki dil, klavye, yüksek kontrast, dar ekran, işaret ve proje koruması, ses ve görüntü CSV testleri geçti. 12 saniyelik 25 kare/sn yapay desende 300 kareden iki aday, 1 ve 3 saniye. Gövde ve baş yer değiştirmeleri görüntü genişliğinin %2,1 ve %3,8'i. Düz kaş alanında değer verilmedi. Bunlar algoritma denemeleri. İnsan yüzünde doğruluk ölçülmedi.
+- Linux üzerinde çevrimdışı masaüstü Chromium 5, 30 ve 90 dakikalık WAV raporunu 0,22, 1,32 ve 2,86 saniyede gösterdi. İptalden sonra 5 dakikalık kayıt 0,35 saniyede açıldı.
+- Windows imza hazırlığı scripts/sign-windows.ps1 içinde. Bu ortamda erişilebilir, güvenilir kod imzalama sertifikası bulunmadı. Özel anahtar aktarılmadı. EXE imzasız. Fiziksel Android ve Windows 11 bağlantısı yok. Tam ekran okuyucu denemeleri ve kararlı yayın bekliyor.
+
+### 1.6 platform ve uzun kayıt verileri
+
+[Windows Server, Debian, Ubuntu ve Android](https://github.com/kaansavukduran/ses-izi/actions/runs/49036841251) paket testleri geçti. Debian 13 kapsayıcısında sistem kurulumu ve masaüstü girdisi, Ubuntu 24.04 sanal ekranında DEB ve AppImage hem FUSE üzerinden hem çıkarılarak kontrol edildi. [NVDA 2026.3.2](https://github.com/kaansavukduran/ses-izi/actions/runs/49036864000) odak değişiminde açma ve CSV düğmelerini konuşma günlüğüne aldı. Sessiz sentezleyiciyle yapılan bu test fiziksel ses çıkışını ölçmez.
+
+İlk mobil ölçümde süre metni yükleme sırasında da görülebildiği için o süreler kullanılmadı. [Düzeltilmiş Android koşusunda](https://github.com/kaansavukduran/ses-izi/actions/runs/49037154731/job/150834683643) rapor başlığı, MP4 adı, toplam süre ve yükleme penceresinin kapanışı birlikte arandı. Bu koşuda uzun kayıt adımı geçti, ardından ayrı TalkBack adımı başarısız oldu. APK güncellemesi 1.5 üzerine 1.6 şeklinde yapıldı.
+
+| MP4 | Masaüstü Chromium | Android 15 emülatörü | Uygulama sürecinin örneklenen en yüksek PSS değeri |
+|---|---:|---:|---:|
+| 5 dakika | 1,32 sn | 6,4 sn | 72.189 KiB |
+| 30 dakika | 4,84 sn | 12,6 sn | 72.265 KiB |
+| 90 dakika | 12,39 sn | 31,0 sn | 72.212 KiB |
+
+Bu tekil deneylerde aynı 160 × 90 piksel, 2 kare/sn, H.264 ve AAC dosyası tekrarlandı. Süreler dosya seçiminden ses raporuna kadardır. Ekran sorgusu gecikmesi dahildir. Kamera görüntüsü takibi normal hızda çalışır. Süreler yüksek çözünürlüklü videolar veya fiziksel telefonlar için tahmin değildir. PSS ölçümü WebView alt süreçlerini kapsamaz ve iki sorgu arasındaki bellek zirveleri görülemeyebilir.
+
+### Son doğrulama
+
+[1.6.0 paketlerinin son ortak koşusu](https://github.com/kaansavukduran/ses-izi/actions/runs/49038197103) test kaydı cea06d2 üzerinde beş işin tamamını geçti. [Android 15 emülatöründe](https://github.com/kaansavukduran/ses-izi/actions/runs/49038197103/job/150838030758) TalkBack dosya açma ve CSV kontrol adlarını test sentezleyicisine iletti. Test aracı yalnızca geçici emülatörde kurulur ve Sesİzi APK'sına dahil değildir. Konuşma metinleri kaydedilmez. Gerçek ses çıkışı ve Türkçe telaffuz doğrulanmadı. Önceki başarısız TalkBack denemesinde Android test motorunu seçmemişti. Android'in varsayılan hizmet kategorisi test aracına eklendi.
+
+Tekrarlanan emülatör ölçümünde 5, 30 ve 90 dakika için sırasıyla 4,8, 9,9 ve 19,9 saniye, örneklenen en yüksek uygulama PSS değerleri 63.944, 73.984 ve 74.041 KiB. İki ölçüm arasındaki fark nedeniyle tek bir süreyi performans garantisi olarak kullanma. İndirilebilir v1.6.0 GitHub eklerinin tamamının SHA-256 değeri yerel derleme dosyalarıyla eşleşti.
+
+Sonraki adım fiziksel cihazlara erişimle Android ve Windows 11 kabul kayıtlarını tamamlama ve ayrı bir imzalama istasyonunda doğrulanmış yeni Windows adayı üretme. Bu aşamaya kadar sürümler ön sürüm olarak korunur.
