@@ -19,3 +19,24 @@ Başlangıçta boş olan depoya önceki çalışmanın 1.0 kaynakları 0d3fb17 i
 ## Devam
 
 [Planın](PLAN.md) P0 cihaz denetimlerinden başla. Anahtar depoya dahil değildir. 1.1 Android imzalama sertifikası SHA-256 özeti `9f86ed58e3b36dc0337b7ee456386ea91989f6366c376fc1f49bc2fca44b3aa9`. Güncellemeden önce bu kimliği doğrula. Bu çalışmada GitHub Release veya mağaza yayını yapılmadı.
+
+## 1.2 • 12 Aralık 2026 • 4d8df55
+
+1.1 kaynak ve devir kaydı 36c2bd6 üzerinden devam edildi. Başlangıçta GitHub main ile yerel dal eşleşiyordu. Açık PR ve Actions çalışması görünmedi.
+
+- Önce 180 Hz ters fazlı iki kanalda sessizlik hatası yeniden üretildi. Kanal gücü hesabı düzeltildi. Frekans, faz, gürültü, 350 ms sessizlik ve eksik bölüm dahil yedi test geçti.
+- Proje kaydı ve yeniden yükleme, yanlış kimlik ve bozuk JSON'u reddetme, not silme, CSV metin koruması ve A/B oynatımı çevrimdışı Chromium'da geçti. 1.1 arayüz regresyonları aynı testte tekrar geçti.
+- Android 1.2.0 versionCode 12, 1.1.0 versionCode 11 ile aynı imza sertifikasını taşıyor. APK doğrulandı. İki pakette de ağ izni yok. Linux'ta DEB ve AppImage başlatıcı denetimi ve iki Go hedefinde vet geçti. EXE ve APK'daki HTML derleme çıktısıyla eşleşti.
+- Gerçek Windows ve Android kurulumu, Android üzerine güncelleme, mobil bellek ölçümü, Linux masaüstünde normal tarayıcı penceresi ve ekran okuyucular bekliyor. GitHub Release oluşturulmadı.
+
+### Tekrarlanabilir performans deneyi
+
+Linux x86-64, AMD EPYC 9V74, Node 24. Her satır 16 kHz mono 180 Hz sinyal ile ayrı bir süreçte ölçüldü. Bellek tüm Node sürecinin tepe RSS değeridir. Tarayıcı süresi ayrı bir çevrimdışı Chromium deneyinde gerçek WAV seçimiyle raporun görünmesi arasında ölçüldü. Tek çalıştırma sonuçları diğer cihazlar için garanti vermez.
+
+| Süre | 1.1 tepe MiB | 1.2 tepe MiB | 1.2 analiz sn | WAV açılışı sn |
+|---|---:|---:|---:|---:|
+| 5 dk | 47,1 | 36,5 | 0,08 | 0,32 |
+| 30 dk | 75,8 | 40,6 | 0,41 | 1,33 |
+| 90 dk | 142,3 | 51,4 | 1,31 | 2,85 |
+
+90 dakikalık dosyanın yeniden analizini iptal ettikten sonra 5 dakikalık dosyanın raporu 0,36 saniyede açıldı. Komutlar README dosyasında. Sonraki adım P0 gerçek cihaz ve P2 erişilebilirlik doğrulamalarıdır.
