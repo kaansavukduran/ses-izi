@@ -1,10 +1,10 @@
 {
   "name": "ses-izi",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Sesİzi • Yerel ses incelemesi",
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run build && sh fixtures.sh && python test.py"
+    "test": "node analysis.test.mjs && npm run build && sh fixtures.sh && python test.py"
   },
   "keywords": [],
   "author": "",

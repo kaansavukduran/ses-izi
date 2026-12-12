@@ -10,6 +10,7 @@
 <button id="choose" class="primary"><i data-icon="folder"></i>Dosya aç</button>
 <span class="spacer"></span>
 <span class="offline"><i data-icon="lock"></i>Çevrimdışı</span>
+<button id="projectButton" disabled>Proje</button>
 <button id="save" disabled><i data-icon="save"></i>CSV indir</button>
 <button id="info" aria-label="Nasıl çalışır?"><i data-icon="help"></i><span>Nasıl çalışır?</span></button>
 </header>
@@ -59,23 +60,47 @@
 <div class="readings">
 <div class="line"><h2>Ölçümler</h2><span id="selected"></span></div>
 <table><thead><tr><th scope="col">Ölçüm</th><th scope="col">Bu bölüm</th><th scope="col">Tipik</th></tr></thead><tbody id="metrics"></tbody></table>
+<div class="line reviewTools"><button id="editNote">Not ekle</button><button id="compare">A/B karşılaştır</button></div>
+<p id="notePreview" hidden></p>
 </div>
 </div>
-<button id="jump">Bölümlere git ↓</button><div class="foot"><p>Puan ses değişimini gösterir. Birinin yalan söylediğini belirleyemez.</p><button class="link" id="legal">Sesİzi 1.1 · Lisanslar</button></div>
+<button id="jump">Bölümlere git ↓</button><div class="foot"><p>Puan ses değişimini gösterir. Birinin yalan söylediğini belirleyemez.</p><button class="link" id="legal">Sesİzi 1.2 · Lisanslar</button></div>
 </section>
 </main>
-<dialog id="confirmSwitch" aria-label="Kayıt değiştir"><h2>Başka bir kayıt açılsın mı?</h2><p>Yeni kayıt açıldığında işaretler silinir. Saklamak için geri dönüp CSV indir seçeneğini kullan.</p><br><div class="line"><button onclick="this.closest('dialog').close()">Geri dön</button><button class="primary" id="proceed">Devam et</button></div></dialog>
+<dialog id="project" aria-labelledby="projectTitle">
+<div class="title"><h2 id="projectTitle">İnceleme projesi</h2><button class="closeDialog" aria-label="Kapat"><i data-icon="close"></i></button></div>
+<p id="summary"></p>
+<p>Proje dosyası notları, işaretleri ve seçili bölümü saklar. Video ve ses dosyaya eklenmez. Devam etmek için önce aynı kaydı, ardından projeyi aç.</p>
+<div class="line tools"><button id="exportProject" class="primary">Projeyi kaydet</button><button id="importProject">Proje aç</button></div>
+<input type="file" hidden id="projectFile" accept="application/json,.json">
+<p id="projectMessage" role="status"></p>
+<div class="line tools" id="restoreActions" hidden><button id="restore" class="primary">Notları ve işaretleri değiştir</button></div>
+</dialog>
+<dialog id="noteEditor" aria-labelledby="editTitle">
+<div class="title"><h2 id="editTitle">Bölüm notu</h2><button class="closeDialog" aria-label="Kapat"><i data-icon="close"></i></button></div>
+<label for="noteText" id="noteTime"></label>
+<textarea id="noteText" rows="5" maxlength="2000" placeholder="Bu bölümde neye dikkat ettin?"></textarea>
+<p>Not bu oturumda kalır. Daha sonra açmak için Proje menüsünden kaydet.</p>
+<div class="line tools"><button class="primary" id="applyNote">Notu ekle</button><button id="removeNote">Notu sil</button></div>
+</dialog>
+<dialog id="comparison" aria-labelledby="compareTitle">
+<div class="title"><h2 id="compareTitle">İki bölümü karşılaştır</h2><button class="closeDialog" aria-label="Kapat"><i data-icon="close"></i></button></div>
+<div class="pair"><label>A bölümü<select id="partA"></select></label><label>B bölümü<select id="partB"></select></label></div>
+<table><thead><tr><th scope="col">Ölçüm</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody id="pairMetrics"></tbody></table>
+<div class="line tools"><button id="playPair" class="primary">A ve B’yi dinle</button><span id="pairStatus" role="status"></span></div>
+</dialog>
+<dialog id="confirmSwitch" aria-label="Kayıt değiştir"><h2>Başka bir kayıt açılsın mı?</h2><p>Yeni kayıt açıldığında mevcut notlar ve işaretler silinir. Saklamak için geri dönüp Proje menüsünden kaydet.</p><br><div class="line"><button onclick="this.closest('dialog').close()">Geri dön</button><button class="primary" id="proceed">Devam et</button></div></dialog>
 <dialog id="loading" aria-labelledby="busyTitle"><h2 id="busyTitle">Ses inceleniyor</h2><p id="fileName"></p>
 <progress id="progress"></progress><p id="status" role="status"></p><button id="cancel">İptal et</button></dialog>
 <div id="toast" role="status" hidden></div>
 <dialog id="guide"><div class="title"><h2>Puan nasıl hesaplanır?</h2><button class="ghost" aria-label="Kapat" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div>
-<p>Dosya cihazında kalır. Uygulama yapay zekâ kullanmaz. Görüntüyü, yüzleri veya kelimeleri yorumlamaz. Varsa ana ses kanalını inceler. İlk açılıştaki örnek kayıt, uygulamanın ürettiği test tonlarından oluşur.</p>
+<p>Dosya cihazında kalır. Uygulama yapay zekâ kullanmaz. Görüntüyü, yüzleri veya kelimeleri yorumlamaz. Ana ses izinde kanalların gücünü ayrı ölçer. Perde için her karede en güçlü kanalı kullanır. İlk açılıştaki örnek kayıt, uygulamanın ürettiği test tonlarından oluşur.</p>
 <p>Her 5 saniye için üç ölçüm yapılır. “Tipik” sütunu, o ölçümün alınabildiği tam bölümlerin ortanca değeridir.</p>
 <p><b>Ses seviyesi</b> duyulabilir kısımların ortanca seviyesidir (dBFS). <b>Sessizlik</b> en az 0,35 saniyelik düşük ses aralıklarının bölümdeki payıdır. Eşik, kayıttaki 50 ms ölçümlerinin 90. yüzdelik değerinin 25 dB altıdır ve −70 dBFS altına inmez. <b>Perde</b> düzenli titreşimlerdeki tahmini temel frekanstır (Hz).</p>
 <p>Tipik değerden 12 dB, 50 yüzde puanı veya 8 yarım ses fark, ilgili ölçümde 100 puana karşılık gelir. Daha küçük farklar orantılı puan alır. Bölüm puanı bu üç puanın en yükseğidir ve 100 ile sınırlıdır. Örneğin 6 dB fark tek başına 50 puan eder.</p>
 <p>Bu sınırlar bölümleri sıralamak için seçilmiştir. Puan bir olasılık veya bilimsel doğruluk ölçüsü değildir. Müzik, mikrofon mesafesi, kurgu ve konuşmacı değişikliği de puanı yükseltebilir.</p>
 <p>En az üç tam bölümde ses seviyesi ölçülemezse puan verilmez. Eksik ölçümler çizgiyle gösterilir. Yarım kalan son bölüm puanlanmaz. En iyi sonuç için tek konuşmacılı ve arka plan müziği olmayan kayıt kullan.</p>
-<p>Bir bölümü kaydetmek için İşaretle düğmesini kullan. İşaretler CSV dosyasına eklenir. Kayıt değiştiğinde veya uygulama kapandığında silinir.</p>
+<p>Bir bölümü kaydetmek için İşaretle düğmesini kullan. Notlar ve işaretler CSV dosyasına eklenir. Aynı kayıtla devam edebilmek için Proje menüsünden JSON dosyasını kaydet. Kaydetmediğin notlar ve işaretler uygulama kapandığında silinir.</p>
 <p>Bilgisayarda boşluk çubuğu oynatır veya duraklatır. Sol ve sağ oklar önceki ve sonraki bölüme gider. Bu kısayollar düğme, liste veya kaydırıcı odaktayken devre dışıdır.</p></dialog>
 <dialog id="licenses"><div class="title"><h2>Lisanslar</h2><button class="ghost" aria-label="Kapat" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div><!--licenses--></dialog>
 <script id="worker" type="text/plain">/*worker*/</script>

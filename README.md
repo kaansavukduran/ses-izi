@@ -1,4 +1,4 @@
-# Sesİzi 1.1
+# Sesİzi 1.2
 
 Yerel video ve ses kayıtlarında **hangi anda ne değiştiğini** görmek, o anı dinlemek ve ölçümleri kaydetmek için çevrimdışı Türkçe uygulama. Model, hesap, sunucu veya ağ bağlantısı gerektirmez. Yüz, konuşma içeriği, duygu ve doğruluk değerlendirmesi yapmaz.
 
@@ -8,11 +8,20 @@ Yerel video ve ses kayıtlarında **hangi anda ne değiştiğini** görmek, o an
 
 ## Kullanım
 
-İlk açılışta kırk saniyelik test tonları yüklenir. **Dosya aç** ile MP4, WebM, MOV, WAV veya MP3 seç. Biçim desteği sistemin kodeklerine bağlıdır. En yaygın video seçeneği H.264 ve AAC içeren MP4'tür. Bir bölüme bastığında oynatıcı o ana gider. Tekrar düğmesi ve 0,5× ile 2× arasındaki hız seçenekleriyle ayrıntıları dinleyebilirsin. **İşaretle** ile önemli anları seç. **CSV indir** tüm bölümleri ve işaretleri birlikte kaydeder.
+İlk açılışta kırk saniyelik test tonları yüklenir. **Dosya aç** ile MP4, WebM, MOV, WAV veya MP3 seç. Biçim desteği sistemin kodeklerine bağlıdır. En yaygın video seçeneği H.264 ve AAC içeren MP4'tür. Bir bölüme bastığında oynatıcı o ana gider. Tekrar düğmesi ve 0,5× ile 2× arasındaki hız seçenekleriyle ayrıntıları dinleyebilirsin. **İşaretle** ile önemli anları seç. **CSV indir** tüm bölümleri, notları ve işaretleri birlikte kaydeder.
+
+### Kaldığın yerden devam et
+
+1. Oynatıcıda ilgili bölüme gel. **Not ekle** ile en fazla 2.000 karakterlik bir not yaz.
+2. **Proje → Projeyi kaydet** ile JSON dosyasını indir. Bu dosya düz metin notlarını, işaretleri, seçili bölümün başlangıcını ve kaydı eşleştiren özeti içerir. Ses veya video içermez.
+3. Tekrar açarken önce aynı medya dosyasını seç. **Proje → Proje aç** ile JSON dosyasını yükle. Kayıt yeniden kodlanmış veya kesilmişse eşleşme reddedilir. İçerik aynıysa dosyanın adını değiştirmek sorun yaratmaz.
+4. **A/B karşılaştır** ile iki farklı bölüm seç. Süreyi, ses seviyesini, sessizlik payını ve frekansı yan yana gör. **A ve B’yi dinle** bölümleri sırayla çalar.
+
+İlk proje işleminde dosyanın tüm baytları 4 MiB parçalar hâlinde okunur. SHA-256 parça özetlerinin birleşiminden ikinci bir SHA-256 özeti hesaplanır. Proje dosyası sınırı 8 MB. Kaydetmeden kapatılan notlar ve işaretler korunmaz. CSV dışa aktarmak, projeyi yeniden yüklenebilir biçimde kaydetmez.
 
 ## Puanın anlamı
 
-Uygulama ana ses izini 50 ms karelerde inceler. Beş saniyelik her tam bölüm için üç ölçümü aynı kayıttaki karşılaştırılabilir bölümlerin ortancasıyla kıyaslar.
+Uygulama ana ses izini 50 ms karelerde inceler. Çok kanallı seslerde kare enerjilerini kanallar üzerinden ortalar ve perde hesabı için o karedeki en güçlü kanalı seçer. Beş saniyelik her tam bölüm için üç ölçümü aynı kayıttaki karşılaştırılabilir bölümlerin ortancasıyla kıyaslar.
 
 | Ölçüm | Yöntem | 100 puanlık mutlak fark |
 |---|---|---|
@@ -42,6 +51,8 @@ npm ci
 npm run build
 python -m pip install playwright
 npm test
+python long_test.py
+for minutes in 5 30 90; do node benchmark.mjs "$minutes"; done
 ```
 
 Çıktı `dist/SesIzi.html`. Uygulama dosyasını doğrudan açabilirsin. Testler sanal bir localhost isteğine HTML içeriğini bellekten verir. Dış ağ kapalıdır. WebCodecs ile parça parça okuma desteklenmediğinde en fazla beş dakikalık ve 48 MiB boyutundaki kayıtlarda Web Audio denenir. Her kodek için destek garanti edilmez.

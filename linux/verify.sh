@@ -2,7 +2,7 @@
 # Launcher integration check. The browser stand-in verifies the URL and payload.
 set -eu
 cd "$(dirname "$0")/.."
-base="$PWD/dist/SesIzi-1.1-Linux-x86_64"
+base="$PWD/dist/SesIzi-1.2-Linux-x86_64"
 target=$(mktemp -d)
 export XDG_CACHE_HOME="$target/cache"
 export PATH="$target:$PATH"

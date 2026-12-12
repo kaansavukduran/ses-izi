@@ -14,7 +14,17 @@ Kullanıcı bir röportajı cihazında açabilmeli, kaydın geneline göre farkl
 - [x] Ortak ekranı yedi genişlikte ve örnek akışı iki genişlikte otomatik erişilebilirlik denetiminden geçir.
 - [ ] Temiz cihaz kurulumu ile paketleri doğrula. Aşağıdaki ilk kontrol grubu tamamlanınca kararlı sürüm adayını değerlendir.
 
-## Sonraki işler ve kabul ölçütleri
+## 1.2 • Kayıt güvenilirliği ve inceleme dosyası
+
+- [x] P1 • 4 için Linux'ta 5, 30 ve 90 dakika ile analiz ve iptal ölçümü. Mobil bellek ölçümü bekliyor.
+- [x] P1 • 5 için faz iptalini düzelt ve yedi otomatik ölçüm testi ekle.
+- [x] P1 • 6 için not, JSON proje dosyası, içerik özeti kontrolü, CSV ve yanlış dosya korumasını tamamla.
+- [x] P2 • 7 için A/B dinlemeyi ve ölçüm tablosunu ekle.
+- [x] P0 • 3 için 11 ve 12 paketlerindeki imza sertifikalarını karşılaştır.
+- [ ] P0 cihaz denetimlerine JSON kaydetme, A/B dinleme ve sürüm yükseltme ekle.
+- [ ] P2 • 8 dil, yüksek kontrast ve gerçek ekran okuyucu doğrulamasını yap.
+
+## Kabul ölçütleri ve bağımlılıklar
 
 | Öncelik ve sıra | İş | Başarı koşulu | Bağımlılık ve risk |
 |---|---|---|---|

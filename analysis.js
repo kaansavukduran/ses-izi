@@ -1,6 +1,6 @@
 // 50 ms frames. Estimate periodicity at 4 kHz using normalized autocorrelation.
-function pitch(data, n) {
-  const x=new Float64Array(200), corr=new Float64Array(60)
+function pitch(data, n, x, corr) {
+  x.fill(0)
   let avg=0, end=0
   for(let i=0;i<200;i++){
     const start=end
@@ -30,29 +30,55 @@ function pitch(data, n) {
   return null
 }
 export function frameReader(){
-  let frame, used=0, rate, start=0
-  const frames=[]
+  let channels=[],used=0,rate,start=0
+  const x=new Float64Array(200),corr=new Float64Array(60)
+  // One compact record per 50 ms. Never retain decoded audio beyond a frame.
+  const frames={length:0,values:new Float64Array(4096)}
   function flush(){
-    if(!used) return
-    let power=0
-    for(let i=0;i<used;i++)power+=frame[i]*frame[i]
-    const db=10*Math.log10(1e-12+power/used)
-    frames.push({t:start,dt:used/rate,db,hz:db>-75 && used===frame.length && rate>=4000 ? pitch(frame,used):null})
+    if(!used)return
+    let total=0,strongest=-1,signal
+    for(const data of channels){
+      let power=0
+      for(let i=0;i<used;i++)power+=data[i]*data[i]
+      total+=power
+      if(power>strongest){strongest=power;signal=data}
+    }
+    const db=10*Math.log10(1e-12+total/used/channels.length)
+    const hz=db>-75 && used===signal.length && rate>=4000?pitch(signal,used,x,corr):null
+    const offset=4*frames.length++
+    if(offset===frames.values.length){
+      const bigger=new Float64Array(2*offset)
+      bigger.set(frames.values)
+      frames.values=bigger
+    }
+    const buffer=frames.values
+    buffer[offset]=start
+    buffer[offset+1]=used/rate
+    buffer[offset+2]=db
+    buffer[offset+3]=hz||0
     used=0
   }
   return {
-    frames,
-    push(channels,sr,time){
-      if(sr!==rate){flush();rate=sr;frame=new Float32Array(Math.round(sr/20))}
-      if(used && Math.abs(start+used/sr-time)>.005)flush()
-      for(let j=0;j<channels[0].length;j++){
-        if(!used) start=time+j/sr
-        let value=channels[0][j]
-        for(let ch=1;ch<channels.length;ch++) value+=channels[ch][j]
-        frame[used++]=value/channels.length
-        if(used===frame.length)flush()
+    frames,flush,
+    push(input,sr,time){
+      if(sr!==rate || input.length!==channels.length){
+        flush()
+        rate=sr
+        channels=input.map(()=>new Float32Array(Math.round(sr/20)))
       }
-    },flush
+      if(used && Math.abs(start+used/sr-time)>.005)flush()
+      let pos=0
+      while(pos<input[0].length){
+        if(!used)start=time+pos/sr
+        const count=Math.min(channels[0].length-used,input[0].length-pos)
+        for(let ch=0;ch<channels.length;ch++){
+          channels[ch].set(input[ch].subarray(pos,pos+count),used)
+        }
+        pos+=count
+        used+=count
+        if(used===channels[0].length)flush()
+      }
+    }
   }
 }
 function quantile(values,p=.5){
@@ -62,52 +88,69 @@ function quantile(values,p=.5){
   return values[i]+(values[Math.ceil(f)]-values[i])*(f-i)
 }
 export function analyze(frames){
-  const valid=frames.filter(f=>f.t+f.dt>0)
-  if(valid.length && valid[0].t<0){
-    valid[0].dt+=valid[0].t
-    valid[0].t=0
-  }
-  if(!valid.length)throw Error('empty')
-  const duration=valid.at(-1).t+valid.at(-1).dt
-  const floor=Math.max(-70,quantile(valid.map(f=>f.db),.9)-25)
-  if(!valid.some(f=>f.db>floor)) throw Error('empty')
-  // Group continuous quiet frames, even across a segment boundary.
-  let run=[],total=0,pauses=0
-  function close(){
+  const data=frames.values,n=frames.length
+  let first=0
+  while(first<n && data[first*4]+data[first*4+1]<=0)first++
+  if(first>=n)throw Error('empty')
+  const duration=data[(n-1)*4]+data[(n-1)*4+1]
+  const levels=new Float64Array(n-first)
+  for(let i=first;i<n;i++)levels[i-first]=data[4*i+2]
+  const floor=Math.max(-70,quantile(levels,.9)-25)
+  if(levels.at(-1)<=floor)throw Error('empty')
+  // Mark quiet runs globally before attributing their exact overlap to each row.
+  const quiet=new Uint8Array(n)
+  let begin=first,total=0,pauses=0
+  function close(end){
     if(total>=.35-1e-6){
       pauses++
-      for(const f of run) f.quiet=true
+      quiet.fill(1,begin,end)
     }
-    run=[];total=0
+    total=0
   }
-  const parts=new Map(),wave=new Float32Array(1200)
-  for(const f of valid){
-    // A codec can start on a negative timestamp. Split boundary frames by overlap.
-    const idx=Math.floor(f.t/5)
-    const overlap=Math.max(0,f.t+f.dt-(idx+1)*5)
-    if(!parts.has(idx))parts.set(idx,[])
-    parts.get(idx).push({f,dt:f.dt-overlap})
-    if(overlap>1e-6){
-      if(!parts.has(idx+1))parts.set(idx+1,[])
-      parts.get(idx+1).push({f,dt:overlap})
-    }
-    const bin=Math.min(1199,Math.floor(Math.max(0,f.t)*1200/duration))
-    wave[bin]=Math.max(wave[bin],Math.pow(10,f.db/32))
-    if(run.length && f.t-run.at(-1).t-run.at(-1).dt>.01)close()
-    if(f.db<=floor){run.push(f);total+=f.dt}else close()
+  for(let i=first;i<n;i++){
+    const k=i*4
+    if(total && data[k]-data[k-4]-data[k-3]>.01)close(i)
+    if(data[k+2]<=floor){
+      if(!total)begin=i
+      total+=data[k+1]+Math.min(0,data[k])
+    }else if(total)close(i)
   }
-  close()
-  const rows=[]
-  for(const [idx,block] of parts){
-    const active=block.map(entry=>entry.f).filter(f=>f.db>floor)
-    const tones=active.map(f=>f.hz).filter(Boolean)
-    const span=block.reduce((n,f)=>n+f.dt,0)
-    if(span<.05 && rows.length && idx*5>=duration-.05)continue
-    const quiet=block.reduce((n,entry)=>n+(entry.f.quiet?entry.dt:0),0)
+  close(n)
+  const wave=new Float32Array(1200),samples=new Float32Array(n-first),rows=[]
+  let idx=-1,span=0,silent=0
+  const active=[],tones=[]
+  function finish(){
+    if(idx<0 || (span<.05 && rows.length && idx*5>=duration-.05))return
     rows.push({start:idx*5,end:Math.min(duration,idx*5+5),span,
-      db:active.length>=5?quantile(active.map(f=>f.db)):null,
-      hz:tones.length>=6?quantile(tones):null,sil:quiet/span*100})
+      db:active.length>=5?quantile(active):null,
+      hz:tones.length>=6?quantile(tones):null,sil:silent/span*100})
   }
+  function add(index,dt,i){
+    if(dt<1e-7)return
+    if(index!==idx){
+      finish()
+      idx=index
+      active.length=tones.length=0
+      span=silent=0
+    }
+    span+=dt
+    if(quiet[i])silent+=dt
+    if(data[4*i+2]>floor){
+      active.push(data[4*i+2])
+      if(data[4*i+3])tones.push(data[4*i+3])
+    }
+  }
+  for(let i=first;i<n;i++){
+    const k=i*4,t=Math.max(0,data[k]),end=data[k]+data[k+1]
+    const index=Math.floor(t/5),boundary=(index+1)*5
+    add(index,Math.min(end,boundary)-t,i)
+    if(end>boundary)add(index+1,end-boundary,i)
+    const bin=Math.min(1199,Math.floor(t*1200/duration))
+    samples[i-first]=Math.pow(10,data[k+2]/32)
+    wave[bin]=Math.max(wave[bin],samples[i-first])
+  }
+  finish()
+  if(!rows.length)throw Error('empty')
   const keys=['db','sil','hz']
   const base={}
   for(const key of keys){
@@ -127,6 +170,5 @@ export function analyze(frames){
     row.key=ranked[0];row.diff=diff
     row.score=Math.min(100,Math.round(100*Math.abs(diff[row.key])/scale[row.key]))
   }
-  const samples=Float32Array.from(valid,f=>Math.pow(10,f.db/32))
   return {duration,wave,base,rows,floor,pauses,samples}
 }

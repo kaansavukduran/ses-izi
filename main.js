@@ -1,3 +1,4 @@
+import {identify,validate,textCell} from './project.js'
 const $=id=>document.getElementById(id)
 const paths={
 mark:'M6 4a1 1 0 011-1h10a1 1 0 011 1v17l-6-4-6 4Z',
@@ -114,7 +115,7 @@ function processFile(file,isDemo=false){
   }catch{stop('Analiz başlatılamadı. Uygulamayı yeniden açıp dene.')}
 }
 function replaceRecording(load){
-  if(marks.size){
+  if(marks.size || notes.size){
     $('confirmSwitch').showModal()
     $('proceed').onclick=()=>{$('confirmSwitch').close();load()}
   }else load()
@@ -155,6 +156,7 @@ function selectRow(r){
   $('prev').disabled=r===report.rows[0]
   $('next').disabled=r===report.rows.at(-1)
   updateMarks()
+  showNote()
   if(!video.videoWidth){
     const samples=report.samples
     const left=Math.floor(r.start*samples.length/report.duration)
@@ -228,11 +230,12 @@ seek.oninput=()=>goTo(Number(seek.value))
 canvas.onclick=e=>goTo(e.offsetX/canvas.clientWidth*report.duration)
 video.ontimeupdate=()=>{
   if(!report || !video.readyState || video.seeking)return
+  if(pair){pairStep();return}
   if(repeat && video.currentTime>=current.end-.002){
     goTo(current.start)
   }else update(video.currentTime)
 }
-video.onended=()=>{if(repeat)goTo(current.start,true)}
+video.onended=()=>{if(pair){nextPair();return}if(repeat)goTo(current.start,true)}
 video.onerror=()=>{if(report && video.src===url){
   $('playerError').hidden=false
   for(const key of ['play','speed','repeat'])$(key).disabled=true
@@ -263,6 +266,12 @@ function renderList(){
     const marked=marks.has(r.start)
     btn.innerHTML='<span>'+(marked?icon('mark'):'')+interval(r)+'</span><span>'+explain(r)+'</span><b>'+(r.score??'—')+'</b>'
     btn.setAttribute('aria-description',(marked?'İşaretli. ':'')+'Bölümü oynat. Puan '+(r.score??'yok'))
+    if(notes.has(r.start)){
+      const label=document.createElement('small')
+      label.className='noteLabel'
+      label.textContent=notes.get(r.start)
+      btn.append(label)
+    }
     btn.onclick=()=>{
       goTo(r.start,true)
       if(matchMedia('(max-width:850px)').matches)$('focus').closest('.console').scrollIntoView({block:'start'})
@@ -293,7 +302,10 @@ for(const [id,delta] of [['prevPage',-1],['nextPage',1]]){
 function openReport(file,isDemo){
   const {duration,pauses,rows,wave}=report
   current=pastButton=null
-  marks.clear();filter=repeat=false
+  source=file;identity=null
+  $('projectButton').disabled=false
+  $('compare').disabled=rows.length<2
+  notes.clear();marks.clear();filter=repeat=false
   $('repeat').setAttribute('aria-pressed',false)
   $('speed').value='1'
   $('reset').hidden=isDemo
@@ -328,13 +340,162 @@ function openReport(file,isDemo){
 window.csvResult=toast
 $('save').onclick=()=>{
   const cell=n=>n==null?'':fmt(n,2)
-  const lines=['Başlangıç (sn);Bitiş (sn);Ses (dBFS);Sessizlik (%);Perde (Hz);Ses değişimi (0-100);Açıklama;İşaretli']
-  for(const r of report.rows)lines.push([cell(r.start),cell(r.end),cell(r.db),cell(r.sil),cell(r.hz),r.score??'',explain(r),marks.has(r.start)?'Evet':'Hayır'].join(';'))
+  const lines=['Başlangıç (sn);Bitiş (sn);Ses (dBFS);Sessizlik (%);Perde (Hz);Ses değişimi (0-100);Açıklama;Not;İşaretli']
+  for(const r of report.rows)lines.push([cell(r.start),cell(r.end),cell(r.db),cell(r.sil),cell(r.hz),r.score??'',explain(r),textCell(notes.get(r.start)||''),marks.has(r.start)?'Evet':'Hayır'].join(';'))
   const csv='\uFEFF'+lines.join('\r\n')
   if(window.SesIziAndroid){window.SesIziAndroid.saveReport(csv);return}
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
-  a.download='SesIzi-olcumler.csv'
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  download(csv,'SesIzi-olcumler.csv','text/csv;charset=utf-8')
 }
+const notes=new Map()
+let source,identity,editing,pair=null
+function download(text,name,type){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([text],{type}))
+  a.download=name
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+for(const button of document.querySelectorAll('.closeDialog')){
+  button.onclick=()=>button.closest('dialog').close()
+}
+function showNote(){
+  const text=notes.get(current.start)
+  $('editNote').textContent=text?'Notu düzenle':'Not ekle'
+  $('notePreview').hidden=!text
+  $('notePreview').textContent=text||''
+}
+$('editNote').onclick=()=>{
+  video.pause()
+  editing=current.start
+  const value=notes.get(editing)||''
+  $('noteText').value=value
+  $('noteTime').textContent=interval(current)
+  $('removeNote').hidden=!value
+  $('applyNote').textContent=value?'Değişikliği uygula':'Notu ekle'
+  $('noteEditor').showModal()
+  $('noteText').focus()
+}
+function setNote(text){
+  if(text)notes.set(editing,text)
+  else notes.delete(editing)
+  $('noteEditor').close()
+  renderList()
+}
+$('applyNote').onclick=()=>setNote($('noteText').value.trim())
+$('removeNote').onclick=()=>setNote('')
+
+$('projectButton').onclick=()=>{
+  video.pause()
+  $('summary').textContent=source.name+' · '+notes.size+' not · '+marks.size+' işaret'
+  $('projectMessage').textContent=''
+  $('restoreActions').hidden=true
+  $('project').showModal()
+}
+async function projectTask(run){
+  const status=$('projectMessage')
+  $('exportProject').disabled=$('importProject').disabled=true
+  $('restoreActions').hidden=true
+  const job=new AbortController()
+  const cancel=()=>job.abort()
+  $('project').addEventListener('close',cancel,{once:true})
+  try{
+    const file=source
+    if(!identity){
+      const result=await identify(file,(done,total)=>{
+        if(job.signal.aborted)throw Error('cancelled')
+        status.textContent='Kayıt kontrol ediliyor · %'+Math.round(100*done/total)
+      })
+      if(job.signal.aborted||source!==file)return
+      identity=result
+    }
+    status.textContent=''
+    await run()
+  }catch(e){
+    if(!job.signal.aborted)status.textContent=e.message==='mismatch'?'Bu proje farklı bir kayda ait. Önce doğru kaydı aç.':
+      e.message==='size'?'Proje 8 MB sınırını aşıyor.':'Proje işlenemedi. Kayıt ve proje dosyasını kontrol et.'
+  }finally{
+    $('project').removeEventListener('close',cancel)
+    $('exportProject').disabled=$('importProject').disabled=false
+  }
+}
+$('exportProject').onclick=()=>projectTask(()=>{
+  const json=JSON.stringify({format:'sesizi',version:1,identity,start:current.start,marks:[...marks],notes:[...notes]})
+  if(new Blob([json]).size>8000000)throw Error('size')
+  if(window.SesIziAndroid)window.SesIziAndroid.saveProject(json)
+  else download(json,'SesIzi-proje.json','application/json')
+  $('project').close()
+})
+$('importProject').onclick=()=>$('projectFile').click()
+$('projectFile').onchange=()=>{
+  const file=$('projectFile').files[0]
+  $('projectFile').value=''
+  if(!file)return
+  projectTask(async()=>{
+    if(file.size>8000000)throw Error('size')
+    const incoming=validate(JSON.parse(await file.text()),identity,report)
+    const restore=()=>{
+      marks.clear();notes.clear()
+      for(const start of incoming.marks)marks.add(start)
+      for(const [start,text] of incoming.notes)notes.set(start,text)
+      filter=false
+      $('order').value='time'
+      page=Math.floor(report.byStart.get(incoming.start).index/limit)
+      renderList()
+      goTo(incoming.start)
+      $('project').close()
+      toast('Proje açıldı.')
+    }
+    if(marks.size || notes.size){
+      $('projectMessage').textContent=incoming.notes.length+' not ve '+incoming.marks.length+' işaret mevcut incelemenin yerini alacak.'
+      $('restoreActions').hidden=false
+      $('restore').onclick=restore
+    }else restore()
+  })
+}
+function endPair(){
+  if(!pair)return
+  pair=null
+  video.pause()
+  $('playPair').textContent='A ve B’yi dinle'
+  $('pairStatus').textContent=''
+}
+function nextPair(){
+  if(!pair)return
+  if(!pair.length){endPair();return}
+  const row=pair.shift()
+  $('pairStatus').textContent=(pair.length?'A':'B')+' · '+interval(row)
+  goTo(row.start,true)
+}
+function pairStep(){
+  if(!pair || video.seeking)return
+  if(video.currentTime>=current.end-.005)nextPair()
+  else update(video.currentTime)
+}
+function renderPair(){
+  endPair()
+  const [a,b]=['partA','partB'].map(id=>report.byStart.get(Number($(id).value)))
+  const data=[['Süre',...([a,b].map(r=>fmt(r.end-r.start)+' sn'))],
+    ...Object.keys(names).map(k=>[names[k],value(k,a[k]),value(k,b[k])])]
+  $('pairMetrics').innerHTML=data.map(([name,x,y])=>'<tr><th scope="row">'+name+'</th><td>'+x+'</td><td>'+y+'</td></tr>').join('')
+  $('playPair').disabled=a===b||!!video.error
+  $('pairStatus').textContent=a===b?'İki farklı bölüm seç.':video.error?'Oynatma kullanılamıyor.':''
+}
+$('compare').onclick=()=>{
+  video.pause()
+  const choices=report.rows.map(r=>'<option value="'+r.start+'">'+interval(r)+(marks.has(r.start)?' •':'')+'</option>').join('')
+  $('partA').innerHTML=$('partB').innerHTML=choices
+  $('partA').value=current.start
+  $('partB').value=report.rows.find(r=>r!==current&&marks.has(r.start))?.start??report.rows[(current.index+1)%report.rows.length].start
+  renderPair()
+  $('comparison').showModal()
+}
+$('partA').onchange=$('partB').onchange=renderPair
+$('playPair').onclick=()=>{
+  if(pair){endPair();return}
+  pair=['partA','partB'].map(id=>report.byStart.get(Number($(id).value)))
+  $('playPair').textContent='Durdur'
+  nextPair()
+}
+$('comparison').onclose=endPair
+
 processFile(demo(),true)

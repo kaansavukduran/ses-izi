@@ -51,9 +51,14 @@ public final class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> result, FileChooserParams params) {
                 if(pending!=null) pending.onReceiveValue(null);
                 pending=result;
+                boolean project=false;
+                for (String type:params.getAcceptTypes()) {
+                    if(type.contains("json"))project=true;
+                }
+                String[] types=project?new String[]{"application/json","text/plain","application/octet-stream"}:new String[]{"audio/*","video/*"};
                 Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-                    .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"audio/*","video/*"})
+                    .putExtra(Intent.EXTRA_MIME_TYPES,types)
                     .putExtra(Intent.EXTRA_LOCAL_ONLY,true);
                 try{startActivityForResult(pick,OPEN);}
                 catch(RuntimeException ex){pending=null;return false;}
@@ -81,11 +86,20 @@ public final class MainActivity extends Activity {
             if (csv==null || !csv.startsWith("\uFEFFBaşlangıç (sn);") || csv.length()>8000000) {
                 status("Rapor kaydedilemedi.");return;
             }
+            save(csv,"text/csv","SesIzi-olcumler.csv");
+        }
+        @JavascriptInterface public void saveProject(String json){
+            if(json==null || !json.startsWith("{\"format\":\"sesizi\",") || json.length()>8000000){
+                status("Proje kaydedilemedi.");return;
+            }
+            save(json,"application/json","SesIzi-proje.json");
+        }
+        private void save(String text,String mime,String name){
             runOnUiThread(()->{
                 if(isDestroyed() || report!=null || !PAGE.equals(web.getUrl()))return;
-                report=csv.getBytes(StandardCharsets.UTF_8);
+                report=text.getBytes(StandardCharsets.UTF_8);
                 Intent save=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("text/csv").putExtra(Intent.EXTRA_TITLE,"SesIzi-olcumler.csv")
+                    .setType(mime).putExtra(Intent.EXTRA_TITLE,name)
                     .putExtra(Intent.EXTRA_LOCAL_ONLY,true);
                 try{startActivityForResult(save,SAVE);}
                 catch(RuntimeException e){report=null;status("Kayıt konumu açılamadı.");}
@@ -117,9 +131,9 @@ public final class MainActivity extends Activity {
                     if(out==null)throw new IOException();
                     out.write(bytes);
                 } catch(IOException | RuntimeException ex){
-                    status("CSV kaydedilemedi. Farklı bir klasör dene.");return;
+                    status("Dosya kaydedilemedi. Farklı bir klasör dene.");return;
                 }
-                status("CSV kaydedildi.");
+                status("Dosya kaydedildi.");
             });
         }
     }
