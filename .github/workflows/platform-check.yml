@@ -1,0 +1,108 @@
+name: Platform checks
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Minor version, e.g. 1.4'
+        type: choice
+        options: ['1.3','1.4','1.5']
+        required: true
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: paketler
+          persist-credentials: false
+      - name: Verify packages
+        run: |
+          cd v${{ inputs.version }}.0
+          sha256sum -c SHA256SUMS-${{ inputs.version }}.txt
+  windows:
+    needs: packages
+    runs-on: windows-2025
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: paketler
+          persist-credentials: false
+      - name: Launch Windows application and inspect accessible buttons
+        shell: pwsh
+        run: |
+          cd v${{ inputs.version }}.0
+          Expand-Archive *-Windows-x64.zip -DestinationPath app
+          Add-Type -AssemblyName UIAutomationClient
+          $p = Start-Process (Resolve-Path app/*.exe).Path -PassThru
+          try {
+            for ($i=0; $i -lt 40; $i++) {
+              Start-Sleep -Seconds 1
+              $p.Refresh()
+              if ($p.HasExited) {throw "Process exited"}
+              if (!$p.MainWindowHandle) {continue}
+              $root=[System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+              $elements=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
+              $names=($elements | ForEach-Object {$_.Current.Name}) -join ' '
+              if ($names -match 'CSV' -and $names -match '00:10' -and $names -match '94') {Write-Output "WebView2 demo and score OK"; exit 0}
+            }
+            throw "Demo not found. $names"
+          } finally { if (!$p.HasExited) {$p.CloseMainWindow() | Out-Null} }
+  linux:
+    needs: packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: paketler
+          persist-credentials: false
+      - name: DEB installation and AppImage launch
+        run: |
+          cd v${{ inputs.version }}.0
+          sudo apt-get install -y ./*.deb
+          chmod +x ./*.AppImage
+          export DISPLAY=:99
+          Xvfb :99 -screen 0 1440x900x24 &
+          for launcher in "sesizi" "$(echo ./*.AppImage) --appimage-extract-and-run"; do
+            $launcher &
+            pid=$!
+            sleep 8
+            xwininfo -root -tree | grep -i 'Sesİzi'
+            wait_status=0
+            kill "$pid" || wait_status=$?
+            if [ "$wait_status" != 0 ]; then echo 'Browser reused an existing process'; fi
+          done
+  android:
+    needs: packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: paketler
+          persist-credentials: false
+          path: packages
+      - name: Prepare temporary Android emulator
+        run: |
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+          sdkmanager "system-images;android-35;google_apis;x86_64" "emulator"
+          echo no | avdmanager create avd -n smoke -k "system-images;android-35;google_apis;x86_64"
+          "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/avd.log 2>&1 &
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell input keyevent 82
+          adb shell cmd connectivity airplane-mode enable
+      - name: APK installation, update, screen rotation and playback
+        run: |
+          if [ "${{ inputs.version }}" != 1.3 ]; then adb install packages/v1.3.0/*.apk; fi
+          adb install -r packages/v${{ inputs.version }}.0/*.apk
+          adb shell am start -W -n com.kaansavukduran.sesizi/.MainActivity
+          python scripts/android-smoke.py
+          adb shell dumpsys meminfo com.kaansavukduran.sesizi | head -40
