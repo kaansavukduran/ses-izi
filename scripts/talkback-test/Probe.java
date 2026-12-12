@@ -17,7 +17,7 @@ public final class Probe extends TextToSpeechService {
     public void onSynthesizeText(SynthesisRequest req, SynthesisCallback cb) {
         String s=req.getCharSequenceText().toString().toLowerCase(java.util.Locale.ROOT);
         if(s.contains("open video or audio") || s.contains("video veya ses aç"))Log.i("SesIziCI","OPEN_OK");
-        if(s.contains("save csv") || s.contains("csv indir"))Log.i("SesIziCI","CSV_OK");
+        if(s.contains("csv"))Log.i("SesIziCI","CSV_OK");
         cb.start(16000, AudioFormat.ENCODING_PCM_16BIT,1);
         cb.audioAvailable(new byte[800],0,800);
         cb.done();

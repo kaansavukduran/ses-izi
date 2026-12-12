@@ -4,7 +4,7 @@
     <application android:label="SesIzi CI" android:allowBackup="false">
         <activity android:name=".Ready" android:exported="true"/>
         <service android:name=".Probe" android:exported="true">
-            <intent-filter><action android:name="android.intent.action.TTS_SERVICE"/></intent-filter>
+            <intent-filter><action android:name="android.intent.action.TTS_SERVICE"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
             <meta-data android:name="android.speech.tts" android:resource="@xml/tts"/>
         </service>
     </application>

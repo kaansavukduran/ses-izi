@@ -20,7 +20,7 @@ adb install test.apk
 engine=test.sesizi.speech
 reader=com.google.android.marvin.talkback
 service="$reader/com.google.android.marvin.talkback.TalkBackService"
-adb shell settings put secure tts_default_synth "$engine"
+adb shell settings --user 0 put secure tts_default_synth "$engine"
 adb shell am start -W -n "$engine/.Ready"
 sleep 4
 adb shell input keyevent BACK
