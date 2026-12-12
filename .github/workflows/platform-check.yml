@@ -76,9 +76,13 @@ jobs:
             export CHROME_USER_DATA_DIR=$(mktemp -d)
             $launcher >/tmp/launch.log 2>&1 &
             pid=$!
-            sleep 8
-            xwininfo -root -tree > /tmp/tree
-            if ! grep -E 'Ses.{1,4}zi .*analysis|Ses.{1,4}zi .*ses analizi' /tmp/tree; then
+            title='Ses.{1,4}zi .*analysis|Ses.{1,4}zi .*ses analizi'
+            for attempt in {1..45}; do
+              sleep 1
+              xwininfo -root -tree > /tmp/tree
+              if grep -E "$title" /tmp/tree; then break; fi
+            done
+            if ! grep -E "$title" /tmp/tree; then
               echo "::error::$(head -c 500 /tmp/launch.log | tr '\n' ' ') $(head -c 600 /tmp/tree | tr '\n' ' ')"
               exit 1
             fi
@@ -89,7 +93,10 @@ jobs:
   android:
     needs: packages
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 15
+    env:
+      ANDROID_AVD_HOME: /tmp/iz-avd
+      ANDROID_USER_HOME: /tmp/iz-android
     steps:
       - name: Fetch packages and test
         run: |
@@ -98,10 +105,21 @@ jobs:
           test "$(git -C src rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Prepare temporary Android emulator
         run: |
+          mkdir -p "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME"
           sudo chown "$USER" /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           sdkmanager "system-images;android-35;google_apis;x86_64" "emulator"
-          avdmanager create avd -n smoke -k "system-images;android-35;google_apis;x86_64" <<< no
+          avdmanager create avd --force --name smoke --device pixel_5 --package "system-images;android-35;google_apis;x86_64" --path "$ANDROID_AVD_HOME/smoke.avd" > /tmp/create.log 2>&1 <<< no || {
+            echo "::error::$(tail -c 1000 /tmp/create.log | tr '\n' ' ')"
+            exit 1
+          }
+          if [ ! -f "$ANDROID_AVD_HOME/smoke.avd/config.ini" ]; then
+            echo "::error::$(tail -c 1000 /tmp/create.log | tr '\n' ' ')"
+            exit 1
+          fi
+          if [ ! -f "$ANDROID_AVD_HOME/smoke.ini" ]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s/smoke.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/smoke.ini"
+          fi
       - name: Boot Android and switch to airplane mode
         run: |
           "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -cores 2 -memory 2048 > /tmp/avd.log 2>&1 &
