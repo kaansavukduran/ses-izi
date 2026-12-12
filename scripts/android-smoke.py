@@ -9,7 +9,7 @@ def adb(*args):
     return subprocess.check_output(['adb','shell',*args],text=True,timeout=25)
 
 def nodes():
-    for _ in range(4):
+    for _ in range(6):
         result=adb('uiautomator','dump','/sdcard/ui.xml')
         if 'dumped' in result:
             tree=list(ET.fromstring(adb('cat','/sdcard/ui.xml')).iter('node'))
@@ -40,13 +40,22 @@ def tap(n):
     assert l<r and t<b, (label(n),n.get('bounds'))
     adb('input','tap',str((l+r)//2),str((t+b)//2))
 
+def downloads():
+    # Side-loaded fixtures do not necessarily appear in Android's Recent list.
+    tap(find(r'^(Show roots|Show navigation drawer)$'))
+    tap(find(r'^Downloads$'))
+    time.sleep(1)
+
 def save(name):
+    time.sleep(1)
+    if not any(label(n)=='Downloads' for n in nodes()):
+        downloads()
     tap(find(r'^(Save|Kaydet)$'))
     for _ in range(10):
         time.sleep(.5)
         if name in adb('ls','/sdcard/Download/'):
             return adb('cat','/sdcard/Download/'+name)
-    raise RuntimeError('Missing export '+name)
+    raise RuntimeError(('Missing export',name,adb('ls','/sdcard/Download/'),[label(n) for n in nodes() if label(n)][:20]))
 
 assert adb('settings','get','global','airplane_mode_on').strip()=='1'
 find('94')
@@ -68,7 +77,8 @@ time.sleep(2)
 adb('input','keyevent','4')
 find(re.escape(timecode))
 tap(find(choose))
-tap(find('sesizi-test.mp4'))
+downloads()
+tap(find(r'sesizi-test'))
 find(r'00:10 / 00:25')
 find(r'^80$')
 print('MP4 selected in DocumentsUI and analysed')
