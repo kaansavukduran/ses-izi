@@ -2,6 +2,10 @@ name: Platform checks
 on:
   workflow_dispatch:
     inputs:
+      focus_only:
+        description: 'Run the Android screen reader check without media benchmarks'
+        type: boolean
+        default: false
       version:
         description: 'Minor version, e.g. 1.4'
         type: choice
@@ -23,6 +27,7 @@ jobs:
           cd v${{ inputs.version }}.0
           sha256sum -c SHA256SUMS-${{ inputs.version }}.txt
   windows:
+    if: ${{ !inputs.focus_only }}
     needs: packages
     runs-on: windows-2025
     timeout-minutes: 6
@@ -50,6 +55,7 @@ jobs:
             throw "Demo not found. $names"
           } finally { if (!$p.HasExited) {$p.CloseMainWindow() | Out-Null} }
   linux:
+    if: ${{ !inputs.focus_only }}
     needs: packages
     runs-on: ubuntu-24.04
     timeout-minutes: 6
@@ -93,6 +99,7 @@ jobs:
             if [ "$wait_status" != 0 ]; then echo 'Browser reused an existing process'; fi
           done
   debian:
+    if: ${{ !inputs.focus_only }}
     needs: packages
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -176,6 +183,7 @@ jobs:
             1.4) adb install packages/v1.3.0/*.apk ;;
           esac
           adb install -r packages/v${{ inputs.version }}.0/*.apk
+          if [ "${{ inputs.focus_only }}" = true ]; then exit 0; fi
           adb push src/scripts/sesizi-test.mp4 /sdcard/Download/sesizi-test.mp4
           adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/sesizi-test.mp4
           adb shell input keyevent 224
@@ -188,7 +196,7 @@ jobs:
           echo "::notice::$(adb shell dumpsys meminfo com.kaansavukduran.sesizi | grep 'TOTAL PSS' | head -1)"
 
       - name: Long MP4 measurements on emulator
-        if: inputs.version == '1.5' || inputs.version == '1.6'
+        if: ${{ !inputs.focus_only && (inputs.version == '1.5' || inputs.version == '1.6') }}
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)

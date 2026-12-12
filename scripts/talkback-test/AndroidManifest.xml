@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.sesizi.speech">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35"/>
+    <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
     <application android:label="SesIzi CI" android:allowBackup="false">
+        <activity android:name=".Ready" android:exported="true"/>
         <service android:name=".Probe" android:exported="true">
             <intent-filter><action android:name="android.intent.action.TTS_SERVICE"/></intent-filter>
             <meta-data android:name="android.speech.tts" android:resource="@xml/tts"/>
