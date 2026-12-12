@@ -1,0 +1,5 @@
+82f81c79d28a61dc96481795e6cf4bc45f479251b2fc7a37c22013aa6074b6cf  SesIzi-1.4-Android.apk
+587f081745d59b7dc51ad6cc91d2ffd5795a1f7fb3bfb49951ce4ddf333089dd  SesIzi-1.4-Linux-x86_64.AppImage
+eccd5282eabf0647db75e9e706c2f8c76cb31c8583fcfbb5b8a21712f1a6f00b  SesIzi-1.4-Linux-x86_64.deb
+1eee5ae9f07d05d64627dd0f9750952d2dec5d997acc5da649a222ccc12235e9  SesIzi-1.4-Windows-x64.zip
+d3988f492cfc51584a8b7a1c7abe2888e467f4ece6ad82ec37d7ec43d6f92707  SesIzi-1.4.html
