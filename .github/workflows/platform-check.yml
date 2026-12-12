@@ -112,7 +112,7 @@ jobs:
   android:
     needs: packages
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       ANDROID_AVD_HOME: /tmp/iz-avd
       ANDROID_USER_HOME: /tmp/iz-android
@@ -186,3 +186,27 @@ jobs:
             exit 1
           }
           echo "::notice::$(adb shell dumpsys meminfo com.kaansavukduran.sesizi | grep 'TOTAL PSS' | head -1)"
+
+      - name: Long MP4 measurements on emulator
+        if: inputs.version == '1.5' || inputs.version == '1.6'
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python src/scripts/android-long.py 2>/tmp/long-error || {
+            echo "::error::$(tail -c 1000 /tmp/long-error | tr '\n' ' ')"
+            exit 1
+          }
+      - name: Check available TalkBack service on the test image
+        if: always()
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          if adb shell pm list packages | grep -q com.google.android.marvin.talkback; then
+            service=com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
+            adb shell settings put secure enabled_accessibility_services "$service"
+            adb shell settings put secure accessibility_enabled 1
+            sleep 6
+            adb shell dumpsys accessibility | grep -i talkback
+            echo "::notice::TalkBack service registered. Spoken output still requires manual verification."
+          else
+            echo "::notice::TalkBack not installed on this image."
+          fi
