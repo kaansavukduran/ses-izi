@@ -1,22 +1,35 @@
-Sesİzi 1.0  |  Windows 10 ve 11, 64 bit (x64)
+Sesİzi 1.1 | Çevrimdışı ses incelemesi
 
-1. ZIP dosyasına sağ tıkla ve Tümünü ayıkla seçeneğini kullan.
-2. Açılan klasörde SesIzi-1.0-Windows-x64.exe dosyasına çift tıkla.
-   Kurulum gerekmez. Güncel Microsoft Edge WebView2 çalışma zamanı gerekir.
-   Bu sürüm dijital olarak imzalanmamıştır. Güvenlik uyarısı alırsan
-   veya WebView2 yoksa SesIzi.html dosyasını Edge veya Chrome ile aç.
-3. Örneği dene düğmesini seç. Test sesinde 00:10 ile 00:15 arasının
-   94 puanla ilk sırada görünmesi beklenir.
-4. Yeni dosya > Dosya seç yoluyla bir video seç veya dosyayı alana bırak.
-   En yaygın uyumlu biçim H.264 görüntü ve AAC ses içeren MP4 dosyasıdır.
-   Oynatma ve çözümleme desteği bilgisayardaki kodeklere göre değişir.
-5. Listedeki bir satıra tıkla. Oynatıcı o anı açar. CSV indir ile sonuçları
-   tablo olarak kaydedebilirsin. Yeni dosya açılınca önceki rapor kapanır.
+Windows 10 veya 11 (x64)
+ZIP dosyasına sağ tıkla, Tümünü ayıkla seçeneğini seç.
+SesIzi-1.1-Windows-x64.exe dosyasına çift tıkla.
+WebView2 gereklidir. EXE dijital olarak imzalanmadı. Uyarı alırsan güvenlik
+ayarlarını değiştirmeden SesIzi.html dosyasını Edge veya Chrome ile aç.
 
-Sesİzi, ses kaydını cihazda işler. Yapay zekâ, üyelik ve sunucu kullanmaz.
-Sadece sesin değişimini ölçer. Puan yalan, stres veya niyet göstergesi değildir.
-Puan için en az üç tam beş saniyelik bölümde ölçülebilir ses gerekir.
-Yöntem için Nasıl çalışır? düğmesini kullan. Lisanslar ekranın altındadır.
+Linux x86-64
+Güncel Chromium veya Google Chrome gerekir. İndirme klasöründe terminal aç.
+AppImage için şu iki komutu çalıştır.
+chmod +x SesIzi-1.1-Linux-x86_64.AppImage
+./SesIzi-1.1-Linux-x86_64.AppImage
+FUSE yoksa ./SesIzi-1.1-Linux-x86_64.AppImage --appimage-extract-and-run
+Debian veya Ubuntu'da alternatif olarak şu komutu kullan.
+sudo apt install ./SesIzi-1.1-Linux-x86_64.deb
+Ardından uygulamalar menüsünde Sesİzi'ni aç.
 
-Windows uygulaması Linux üzerinden derlenmiştir. Windows üzerinde çalıştırılmadı.
-Çevrimdışı Chromium testlerinde MP4 ve WebM analizi, oynatma ve CSV çıktısı doğrulandı.
+Android 8 ve üstü
+Güncel Android System WebView gerekir. Dosyalar > İndirilenler içinden
+SesIzi-1.1-Android.apk dosyasına dokun, Yükle ve ardından Aç'ı seç.
+Uygulama mağaza dışı bir test sürümüdür. İnternet izni istemez.
+Cihazın kuruluma izin vermiyorsa güvenlik ayarlarını değiştirmeden
+SesIzi.html dosyasını güncel bir masaüstü tarayıcıda deneyebilirsin.
+
+İlk kullanım
+1. Başlangıçta örnek ses açılır. 00:10 ile 00:15 aralığında 94 puan görünür.
+2. Dosya aç'a bas ve yerel bir video veya ses seç. Bilgisayarda sürükleyebilirsin.
+3. Bölümlerden birine basarak o anı dinle. Telefonda liste oynatıcının altındadır.
+4. İşaretle ile bölümü listeye ekle. İşaretli düğmesi listeyi süzer.
+5. CSV indir ile tüm ölçümleri işaret sütunuyla kaydet. Uygulama kapatıldığında
+   veya kayıt değiştiğinde işaretler silinir. Kaynak dosyada değişiklik yapılmaz.
+
+Puan ses değişimini özetler. Doğruluğu, yalanı, stresi veya niyeti belirleyemez.
+Müzik, kurgu ve mikrofon mesafesi de puanı değiştirebilir.

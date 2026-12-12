@@ -8,3 +8,4 @@ ffmpeg -v error -y -i sample.mp4 -c:v copy -an mute.mp4
 ffmpeg -v error -y -i sample.mp4 -t 9 short.wav
 ffmpeg -v error -y -f lavfi -i 'anullsrc=d=16' silence.wav
 printf 'incorrect' > bad.mp4
+ffmpeg -v error -y -f lavfi -i 'sine=frequency=160:sample_rate=8000:duration=260' long.wav

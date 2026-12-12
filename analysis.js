@@ -127,5 +127,6 @@ export function analyze(frames){
     row.key=ranked[0];row.diff=diff
     row.score=Math.min(100,Math.round(100*Math.abs(diff[row.key])/scale[row.key]))
   }
-  return {duration,wave,base,rows,floor,pauses}
+  const samples=Float32Array.from(valid,f=>Math.pow(10,f.db/32))
+  return {duration,wave,base,rows,floor,pauses,samples}
 }

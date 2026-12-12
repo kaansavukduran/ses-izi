@@ -3,11 +3,25 @@ import {analyze,frameReader} from './analysis.js'
 self.onmessage=async({data:file})=>{
   let input
   try{
+    if(file.pcm){
+      const reader=frameReader()
+      reader.push(file.pcm,file.sampleRate,0)
+      reader.flush()
+      self.postMessage({result:analyze(reader.frames)})
+      return
+    }
     input=new Input({formats:ALL_FORMATS,source:new BlobSource(file)})
     const track=await input.getPrimaryAudioTrack()
     if(!track)throw Error('noTrack')
-    if(!await track.canDecode())throw Error('codec')
     const duration=await track.getDurationFromMetadata() || await track.computeDuration()
+    if(!await track.canDecode()){
+      // Limit the fully decoded fallback to short recordings on memory-limited devices.
+      if(duration>0 && duration<=300 && file.size<=48*1024*1024){
+        self.postMessage({decodeShort:true})
+        return
+      }
+      throw Error('codec')
+    }
     const sink=new AudioSampleSink(track),reader=frameReader()
     let previous=0
     for await(const sample of sink.samples()){

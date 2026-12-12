@@ -1,0 +1,36 @@
+# Sesİzi geliştirme planı
+
+## Ürün hedefi
+
+Kullanıcı bir röportajı cihazında açabilmeli, kaydın geneline göre farklı duyulan bölümleri bulabilmeli, farkın kaynağını görebilmeli ve kendi inceleme listesini dışarı alabilmeli. Ana akış internetsiz çalışır. Konuşmacı kimliği, doğruluk, niyet veya ruh hali tahmini bu planın dışında.
+
+## 1.1 • İnceleme ve taşıma
+
+- [x] 1.0 kaynağını ayrı bir Git kaydıyla koru. Windows paketini aynı analiz çekirdeğiyle yeniden üret.
+- [x] Terminal Kadıköy çalışma düzenini telefon ve masaüstüne uyarla. Örnek veriyi açıkça ayır.
+- [x] Sıralama, işaret filtresi, 50 satırlık sayfa, hız, tekrar, klavye, ses grafiği ve CSV aktarımını bağla.
+- [x] İptal ve başarısız dosya değişiminde önceki raporu koru. İşaretlerin kaybolacağı durumda uyar.
+- [x] Linux için AppImage ve DEB, Android için ağ izni olmayan imzalı APK üret.
+- [x] Ortak ekranı yedi genişlikte ve örnek akışı iki genişlikte otomatik erişilebilirlik denetiminden geçir.
+- [ ] Temiz cihaz kurulumu ile paketleri doğrula. Aşağıdaki ilk kontrol grubu tamamlanınca kararlı sürüm adayını değerlendir.
+
+## Sonraki işler ve kabul ölçütleri
+
+| Öncelik ve sıra | İş | Başarı koşulu | Bağımlılık ve risk |
+|---|---|---|---|
+| P0 • 1 | Android kurulum ve sistem dosya seçicisi | Güncel Android WebView ile uçak modunda yerel MP4 açılır, döndürme sonrası zaman korunur, CSV seçilen konuma yazılır, iptal önceki raporu bozmaz | Fiziksel telefon, dosya sağlayıcısı ve AAC desteği |
+| P0 • 2 | Masaüstü uyumluluğu | Windows 11 WebView2, Debian ve Ubuntu'da normal kullanıcıyla açılır. AppImage FUSE ve çıkararak çalıştırma yolları denenir. Türkçe dosya adı, video ve CSV doğrulanır | Sistem politikaları, Chromium paketleri ve kodekler |
+| P0 • 3 | İmzalama sürekliliği | Aynı anahtarla versionCode 12 veya daha yüksek aday 11 üzerine kurulur. İmza özeti eskiyle eşleşir | İmzalama anahtarı özel ve kalıcı tutulmalı. Yeni anahtar eski kurulumu güncelleyemez |
+| P1 • 4 | Uzun kayıt ve iptal | 5, 30 ve 90 dakikalık kayıtlar için cihaz, süre ve tepe bellek raporlanır. İptal sonrası 2 saniyede yeni seçim mümkün olur | P0 cihazları. Bellek yüksekse kare nesnelerini sayısal dizilere taşı |
+| P1 • 5 | Ölçüm güvenilirliği | 100, 180 ve 300 Hz test sinyalleri, sessizlik sınırı, gürültü ve stereo faz iptali için regresyon testleri kurulur. Güvenilmez ölçüm boş döner | Referans sesler, ses kodlayıcısının zaman kayması |
+| P1 • 6 | Bölüm notları ve proje dosyası | İsteğe bağlı yerel JSON, işaretleri, süreyi ve notları geri getirir. Başka kayda yanlış eşleştirme engellenir. Medya JSON'a girmez | Şema sürümü ve dosya eşleştirme testi |
+| P2 • 7 | Aynı kayıt içinde A/B karşılaştırması | Seçilen iki aralık sırayla oynatılır. Süre, dBFS, perde ve sessizlik farkı ölçü birimiyle gösterilir | P1 ölçüm kontrolleri. Farklardan kişilik veya doğruluk sonucu çıkarılmaz |
+| P2 • 8 | Erişilebilirlik ve dil | Türkçe ve İngilizce metinler, yüksek kontrast, büyük yazı, klavye, TalkBack ve NVDA ile aynı işlem tamamlanır | Ekran okuyucu ve hedef platformda gerçek test |
+
+## Çalışma sırası
+
+İlk iş cihaz üzerindeki dosya açma ve CSV denetimidir. Sonuçları FORGE.md dosyasına cihaz, işletim sistemi, WebView sürümü ve dosya türüyle ekle. Tekrar üretilebilen hata varsa önce küçük bir regresyon testi yaz. Veri veya imza kaybı riski varken güncelleme yayımlama. P1 ölçüm ve performans işleri farklı test kayıtlarıyla ayrı doğrulanabilir. Yeni özellikler ancak temel açma, oynatma ve dışa aktarma korunuyorsa birleştirilir.
+
+## Sürüm kontrolü
+
+Her aday için npm test, Go denetimi, paket içerik eşleştirmesi, APK imza kontrolü, temiz kurulum ve önceki sürümden geçiş sonuçlarını ayrı raporla. Android'de geri dönüş gerektiğinde eski çalışan kaynakla daha yüksek versionCode kullanan düzeltme paketi üret. Masaüstünde önceki taşınabilir dosya saklanabilir. Kullanıcı dosyalarını veya işaret raporlarını temizleme.

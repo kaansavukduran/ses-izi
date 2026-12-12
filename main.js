@@ -1,22 +1,19 @@
 const $=id=>document.getElementById(id)
 const paths={
+mark:'M6 4a1 1 0 011-1h10a1 1 0 011 1v17l-6-4-6 4Z',
+back:'M5 5v14M19 5 8 12l11 7Z',
+next:'M19 5v14M5 5l11 7-11 7Z',
+repeat:'M17 2l4 4-4 4M3 11V9q0-3 3-3h15M7 22l-4-4 4-4m14-1v2q0 3-3 3H3',
+stop:'M8 5v14m8-14v14',
 lock:'M5 10h14v11H5zM8 10V7a4 4 0 018 0v3M12 15v2',
 help:'M22 12a10 10 0 11-20 0 10 10 0 0120 0M9 9a3 3 0 116 0c0 2-3 2.5-3 4.5M12 17h.01',
 folder:'M3 18V5a1 1 0 011-1h5l2 3h8a1 1 0 011 1v3M3 19l3-8h16l-3 9H3z',
 play:'M6 4a1 1 0 011.5-.9l13 8a1 1 0 010 1.8l-13 8A1 1 0 016 20Z',
-audio:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',
-pause:'M3 9v6m4-9v12m4-6h2m4-6v12m4-9v6',
-pitch:'M2 12q2.5-16 5 0t5 0t5 0t5 0',
 save:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
 close:'M5 5l14 14M19 5 5 19'
 }
 function icon(name){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[name]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon))
-for(const [i,h] of [2,8,16,9,28,43,19,12,7,22,40,64,36,24,44,19,8,21].entries()){
-  for(const x of [7+i*6.25,393-i*6.25]){
-    $('waves').innerHTML+='<path opacity="'+(.25+i*.034)+'" d="M'+x+' '+(79-h/2)+'v'+h+'"/>'
-  }
-}
 const video=$('video'),seek=$('seek'),canvas=$('wave')
 let worker,url,report,current,pastButton,jobURL
 const fmt=(n,d=1)=>n.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d})
@@ -25,65 +22,11 @@ function clock(t){
   return [t>=3600?Math.floor(t/3600):null,Math.floor(t/60)%60,t%60].filter(x=>x!=null).map(x=>String(x).padStart(2,'0')).join(':')
 }
 function interval(r){return clock(r.start)+' – '+clock(r.end)}
-function screen(id){
-  for(const key of ['home','loading','results'])$(key).hidden=key!==id
-  window.scrollTo(0,0)
-}
-function stop(){
-  worker?.terminate()
-  worker=null
-  if(jobURL)URL.revokeObjectURL(jobURL)
-  jobURL=null
-}
-function reset(message){
-  stop()
-  report=current=pastButton=null
-  video.pause()
-  video.removeAttribute('src')
-  video.load()
-  if(url) URL.revokeObjectURL(url)
-  url=null
-  $('list').replaceChildren()
-  $('file').value=''
-  $('err').hidden=!message
-  $('err').textContent=message||''
-  screen('home')
-  $('choose').focus()
-}
 const errors={
   empty:'Ölçülebilir ses bulunamadı. Sesi açık bir kayıt seç.',
   noTrack:'Videoda ses parçası yok. Ses içeren başka bir dosya seç.',
   codec:'Ses biçimi desteklenmiyor. AAC sesli bir MP4 veya WAV dosyası dene.',
   format:'Dosya okunamadı. Sağlam bir MP4, WebM, MP3 veya WAV kaydı dene.'
-}
-function processFile(file){
-  if(!file)return
-  reset()
-  if(!file.size)return reset('Dosya boş. Başka bir kayıt seç.')
-  $('fileName').textContent=file.name
-  $('progress').removeAttribute('value')
-  $('status').textContent='Ses parçası açılıyor…'
-  screen('loading')
-  $('cancel').focus()
-  try{
-    jobURL=URL.createObjectURL(new Blob([$('worker').textContent],{type:'text/javascript'}))
-    worker=new Worker(jobURL)
-    const job=worker
-    worker.onerror=()=>{if(job===worker)reset('Analiz başlatılamadı. Güncel Edge veya Chrome ile tekrar dene.')}
-    worker.onmessage=({data})=>{
-      if(job!==worker)return
-      if(data.error)return reset(Object.hasOwn(errors,data.error)?errors[data.error]:errors.format)
-      if(data.result){
-        stop()
-        report=data.result
-        openReport(file)
-      }else if(data.duration>0){
-        $('progress').value=Math.max(0,Math.min(1,data.time/data.duration))
-        $('status').textContent=clock(data.time)+' / '+clock(data.duration)
-      }
-    }
-    worker.postMessage(file)
-  }catch{reset('Analiz başlatılamadı. Güncel Edge veya Chrome ile tekrar dene.')}
 }
 function demo(){
   const sr=16000,length=40*sr,bytes=new ArrayBuffer(44+length*2),view=new DataView(bytes)
@@ -99,18 +42,6 @@ function demo(){
   }
   return new File([bytes],'Örnek kayıt · Test tonları.wav',{type:'audio/wav'})
 }
-$('choose').onclick=()=>$('file').click()
-$('file').onchange=()=>processFile($('file').files[0])
-$('demo').onclick=()=>processFile(demo())
-$('cancel').onclick=$('reset').onclick=()=>reset()
-$('info').onclick=()=>$('guide').showModal()
-$('legal').onclick=()=>$('licenses').showModal()
-window.ondragover=e=>{e.preventDefault();if(!$('home').hidden)$('drop').classList.add('over')}
-window.ondragleave=e=>{if(!e.relatedTarget)$('drop').classList.remove('over')}
-window.ondrop=e=>{
-  e.preventDefault();$('drop').classList.remove('over')
-  if(!$('home').hidden)processFile(e.dataTransfer.files[0])
-}
 const names={db:'Ses seviyesi',sil:'Sessizlik',hz:'Ses perdesi'}
 function value(key,n){
   if(n==null)return '—'
@@ -123,6 +54,93 @@ function explain(r){
   const unit={hz:' yarım ses',db:' dB',sil:' yüzde puanı'}
   return names[r.key]+' '+fmt(Math.abs(d))+unit[r.key]+(d>0?' daha yüksek':' daha düşük')
 }
+const marks=new Set(),limit=50
+let page=0,filter=false,repeat=false,toastTimer
+let ordered=[]
+function toast(msg){
+  clearTimeout(toastTimer)
+  $('toast').hidden=false
+  $('toast').textContent=msg
+  toastTimer=setTimeout(()=>$('toast').hidden=true,3500)
+}
+function stop(error){
+  worker?.terminate()
+  worker=null
+  if(jobURL)URL.revokeObjectURL(jobURL)
+  jobURL=null
+  if($('loading').open)$('loading').close()
+  $('file').value=''
+  $('home').hidden=!!report
+  $('err').hidden=!error
+  $('err').querySelector('span').textContent=error||''
+}
+function processFile(file,isDemo=false){
+  if(!file || worker)return
+  if(!file.size)return stop('Dosya boş. Başka bir kayıt seç.')
+  video.pause()
+  $('err').hidden=true
+  $('fileName').textContent=file.name
+  $('progress').removeAttribute('value')
+  $('status').textContent='Ses parçası açılıyor…'
+  $('loading').showModal()
+  try{
+    jobURL=URL.createObjectURL(new Blob([$('worker').textContent],{type:'text/javascript'}))
+    worker=new Worker(jobURL)
+    const job=worker
+    worker.onerror=()=>{if(job===worker)stop('Analiz başlatılamadı. Güncel Chromium, Edge veya Android System WebView ile dene.')}
+    worker.onmessage=async({data})=>{
+      if(job!==worker)return
+      if(data.decodeShort){
+        $('status').textContent='Cihazın ses çözücüsü deneniyor…'
+        try{
+          const decoded=await new OfflineAudioContext(1,1,16000).decodeAudioData(await file.arrayBuffer())
+          if(job!==worker)return
+          const pcm=Array.from({length:decoded.numberOfChannels},(_,i)=>decoded.getChannelData(i).slice())
+          job.postMessage({pcm,sampleRate:decoded.sampleRate},pcm.map(c=>c.buffer))
+        }catch{if(job===worker)stop(errors.codec)}
+        return
+      }
+      if(data.error)return stop(Object.hasOwn(errors,data.error)?errors[data.error]:errors.format)
+      if(data.result){
+        stop()
+        report=data.result
+        openReport(file,isDemo)
+      }else if(data.duration>0){
+        $('progress').value=Math.max(0,Math.min(1,data.time/data.duration))
+        $('status').textContent=clock(data.time)+' / '+clock(data.duration)
+      }
+    }
+    worker.postMessage(file)
+  }catch{stop('Analiz başlatılamadı. Uygulamayı yeniden açıp dene.')}
+}
+function replaceRecording(load){
+  if(marks.size){
+    $('confirmSwitch').showModal()
+    $('proceed').onclick=()=>{$('confirmSwitch').close();load()}
+  }else load()
+}
+$('choose').onclick=()=>replaceRecording(()=>$('file').click())
+$('file').onchange=()=>processFile($('file').files[0])
+$('reset').onclick=$('demo').onclick=()=>replaceRecording(()=>processFile(demo(),true))
+$('dismiss').onclick=()=>$('err').hidden=true
+$('cancel').onclick=()=>stop()
+$('loading').oncancel=e=>{e.preventDefault();stop()}
+$('info').onclick=()=>$('guide').showModal()
+$('legal').onclick=()=>$('licenses').showModal()
+window.ondragover=e=>{e.preventDefault();if(!document.querySelector('dialog[open]'))$('drop').hidden=false}
+window.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true}
+window.ondrop=e=>{
+  e.preventDefault();$('drop').hidden=true
+  const file=e.dataTransfer.files[0]
+  if(file&&!document.querySelector('dialog[open]'))replaceRecording(()=>processFile(file))
+}
+function updateMarks(){
+  const marked=marks.has(current.start)
+  $('mark').setAttribute('aria-pressed',marked)
+  $('mark').querySelector('span').textContent=marked?'İşaretli':'İşaretle'
+  $('markedCount').textContent=marks.size
+  $('savedOnly').setAttribute('aria-pressed',filter)
+}
 function selectRow(r){
   if(!r || current===r)return
   current=r
@@ -131,114 +149,192 @@ function selectRow(r){
   if(pastButton){pastButton.classList.add('active');pastButton.setAttribute('aria-current','true')}
   $('selected').textContent=interval(r)
   $('score').textContent=r.score??'—'
-  document.querySelector('.ring').style.setProperty('--pct',(r.score??0)+'%')
   $('caption').textContent=r.score==null?'Puan hesaplanmadı':r.score>=60?'Belirgin değişim':r.score>=25?'Orta düzeyde değişim':'Küçük değişim'
   $('reason').textContent=r.score!=null?explain(r)+'.':r.span<4.99?'Tam 5 saniyelik ses yok.':'En az üç tam bölümde ölçülebilir ses gerekiyor.'
-  $('metrics').innerHTML='<div><span>Ölçüm</span><span>Bu bölüm</span><span>Tipik</span></div>'+Object.keys(names).map(key=>'<div><span>'+names[key]+'</span><span>'+value(key,r[key])+'</span><span>'+value(key,report.base[key])+'</span></div>').join('')
+  $('metrics').innerHTML=Object.keys(names).map(key=>'<tr><th scope="row">'+names[key]+'</th><td>'+value(key,r[key])+'</td><td>'+value(key,report.base[key])+'</td></tr>').join('')
+  $('prev').disabled=r===report.rows[0]
+  $('next').disabled=r===report.rows.at(-1)
+  updateMarks()
+  if(!video.videoWidth){
+    const samples=report.samples
+    const left=Math.floor(r.start*samples.length/report.duration)
+    const right=Math.ceil(r.end*samples.length/report.duration)
+    const levels=samples.slice(left,right)
+    let path=''
+    for(let i=0;i<110;i++){
+      const h=1+68*(levels[Math.floor(i*levels.length/110)]||0)/report.peak
+      path+='M'+(5+i*4.5)+' '+(80-h)+'v'+(h*2)
+    }
+    $('trace').innerHTML='<title id="artTitle">Seçili bölümün ses seviyesi</title><path d="'+path+'" stroke="#ff9768" stroke-width="2.5" stroke-linecap="round"/>'
+  }
 }
 function draw(){
-  if(!report)return
+  if(!report || !current)return
   const ctx=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1
   if(!w)return
   canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr)
-  const {duration,wave}=report,scale=w/duration
-  ctx.fillStyle='#eef3ff'
-  ctx.fillRect(current.start*scale,0,(current.end-current.start)*scale,h)
-  const peak=Math.max(...wave)||1
-  if(!$('audioArt').hidden){
-    const start=Math.floor(current.start*wave.length/duration)
-    const n=Math.max(1,Math.floor((current.end-current.start)*wave.length/duration))
-    const bars=$('audioArt').children
-    for(let i=0;i<bars.length;i++){
-      let level=0
-      for(let j=Math.floor(i*n/bars.length);j<(i+1)*n/bars.length;j++)level=Math.max(level,wave[start+j]||0)
-      bars[i].style.height=(level/peak*68)+'%'
-      bars[i].style.background=(i/bars.length<(Number(seek.value)-current.start)/(current.end-current.start))?'white':'#759aff'
-    }
-  }
-  const bars=Math.floor(w/4)
+  const {duration,wave,peak}=report,scale=w/duration
+  ctx.fillStyle='#502b23'
+  ctx.fillRect(current.start*scale,0,Math.max(2,(current.end-current.start)*scale),h)
+  const bars=Math.floor(w/3)
   for(let i=0;i<bars;i++){
     let amp=0
     for(let j=Math.floor(i*wave.length/bars);j<(i+1)*wave.length/bars;j++)amp=Math.max(amp,wave[j]||0)
     const y=Math.max(2,amp/peak*(h-10)),x=i*w/bars
-    ctx.fillStyle=x<Number(seek.value)*scale?'#2e56e3':'#94aae9'
-    ctx.fillRect(x,h/2-y/2,2.3,y)
+    ctx.fillStyle=x<Number(seek.value)*scale?'#ff9464':'#b3b7c8'
+    ctx.fillRect(x,h/2-y/2,1.8,y)
   }
-  ctx.fillStyle='#152345';ctx.fillRect(Number(seek.value)*scale,0,2,h)
+  ctx.fillStyle='#9ed1ff'
+  for(const t of marks)ctx.fillRect(t*scale,0,4,8)
+  ctx.fillStyle='#fff';ctx.fillRect(Number(seek.value)*scale,0,2,h)
 }
 function update(t){
   if(!report)return
   t=Math.min(Math.max(0,t),report.duration)
   seek.value=t
+  seek.setAttribute('aria-valuetext',clock(t)+' / '+clock(report.duration))
   $('clock').textContent=clock(t)+' / '+clock(report.duration)
-  selectRow(report.byStart.get(5*Math.floor(t/5)) || (t===report.duration?report.rows.at(-1):null))
+  selectRow(report.byStart.get(5*Math.floor(t/5)) || (t>=report.rows.at(-1).end?report.rows.at(-1):report.rows[0]))
   draw()
 }
-function goTo(t,play=false){
+function play(){video.play().catch(e=>{if(e.name!=='AbortError')toast('Bu kayıt oynatılamıyor.')})}
+function goTo(t,autoplay=false){
   if(!report)return
   update(t)
   if(!video.error){
-    video.currentTime=t
-    if(play)video.play().catch(()=>{})
+    if(video.readyState>0)video.currentTime=t
+    if(autoplay)play()
   }
+}
+function step(dir){
+  const r=report.rows[current.index+dir]
+  if(r)goTo(r.start)
+}
+$('prev').onclick=()=>step(-1)
+$('next').onclick=()=>step(1)
+$('play').onclick=()=>video.paused?play():video.pause()
+function updatePlay(){
+  $('play').setAttribute('aria-label',video.paused?'Oynat':'Duraklat')
+  $('play').innerHTML=icon(video.paused?'play':'stop')
+}
+video.onplay=video.onpause=updatePlay
+$('speed').onchange=()=>video.playbackRate=Number($('speed').value)
+$('repeat').onclick=()=>{
+  repeat=!repeat
+  $('repeat').setAttribute('aria-pressed',repeat)
+  toast(repeat?'Seçili bölüm tekrarlanacak.':'Tekrar kapalı.')
 }
 seek.oninput=()=>goTo(Number(seek.value))
 canvas.onclick=e=>goTo(e.offsetX/canvas.clientWidth*report.duration)
-canvas.style.cursor='pointer'
-video.ontimeupdate=()=>{if(report && video.readyState>0)update(video.currentTime)}
-video.onerror=()=>{if(report && video.src===url)$('playerError').hidden=false}
+video.ontimeupdate=()=>{
+  if(!report || !video.readyState || video.seeking)return
+  if(repeat && video.currentTime>=current.end-.002){
+    goTo(current.start)
+  }else update(video.currentTime)
+}
+video.onended=()=>{if(repeat)goTo(current.start,true)}
+video.onerror=()=>{if(report && video.src===url){
+  $('playerError').hidden=false
+  for(const key of ['play','speed','repeat'])$(key).disabled=true
+}}
 window.onresize=draw
-function sorted(){
-  return $('order').value==='score'?[...report.rows].sort((a,b)=>(b.score??-1)-(a.score??-1)):report.rows
+window.onkeydown=e=>{
+  if(!report || e.target!==document.body || e.altKey || e.ctrlKey || e.metaKey)return
+  if(e.key===' ')$('play').click()
+  else if(e.key==='ArrowRight')step(1)
+  else if(e.key==='ArrowLeft')step(-1)
+  else return
+  e.preventDefault()
 }
 function renderList(){
+  ordered=report.rows.filter(r=>!filter||marks.has(r.start))
+  if($('order').value==='score')ordered.sort((a,b)=>(b.score??-1)-(a.score??-1))
+  const pages=Math.ceil(ordered.length/limit)
+  page=Math.min(Math.max(page,0),Math.max(pages-1,0))
+  $('pager').hidden=pages<2
+  $('prevPage').disabled=page===0
+  $('nextPage').disabled=page+1>=pages
+  $('page').textContent=(page+1)+' / '+pages
+  $('count').textContent=ordered.length+' bölüm'
   const fragment=document.createDocumentFragment()
-  for(const r of sorted()){
+  for(const r of ordered.slice(page*limit,(page+1)*limit)){
     const btn=document.createElement('button')
     btn.className='row';btn.id='r'+r.start
-    btn.innerHTML='<span>'+interval(r)+'</span><span>'+explain(r)+'</span><span class="line"><span class="bar"><i style="width:'+(r.score||0)+'%"></i></span><b>'+(r.score??'—')+'</b></span>'+icon('play')
-    btn.setAttribute('aria-label',interval(r)+' bölümünü oynat. '+explain(r)+'. Puan '+(r.score??'yok'))
-    btn.onclick=()=>goTo(r.start,true)
+    const marked=marks.has(r.start)
+    btn.innerHTML='<span>'+(marked?icon('mark'):'')+interval(r)+'</span><span>'+explain(r)+'</span><b>'+(r.score??'—')+'</b>'
+    btn.setAttribute('aria-description',(marked?'İşaretli. ':'')+'Bölümü oynat. Puan '+(r.score??'yok'))
+    btn.onclick=()=>{
+      goTo(r.start,true)
+      if(matchMedia('(max-width:850px)').matches)$('focus').closest('.console').scrollIntoView({block:'start'})
+    }
     fragment.append(btn)
   }
+  if(!ordered.length){
+    const p=document.createElement('p')
+    p.textContent='Henüz işaretli bölüm yok. Oynatıcıdaki İşaretle düğmesiyle buraya ekleyebilirsin.'
+    fragment.append(p)
+  }
   $('list').replaceChildren(fragment)
-  $('list').scrollTop=0
   const last=current;current=null
   selectRow(last)
 }
-$('order').onchange=renderList
-function openReport(file){
-  const {duration,pauses,rows}=report
-  report.byStart=new Map(rows.map(r=>[r.start,r]))
+function reSort(){page=0;renderList();$('list').scrollTop=0}
+$('order').onchange=reSort
+$('savedOnly').onclick=()=>{filter=!filter;reSort()}
+$('jump').onclick=()=>{$('order').focus({preventScroll:true});document.querySelector('aside').scrollIntoView()}
+$('mark').onclick=()=>{
+  if(marks.has(current.start))marks.delete(current.start)
+  else marks.add(current.start)
+  renderList();draw()
+}
+for(const [id,delta] of [['prevPage',-1],['nextPage',1]]){
+  $(id).onclick=()=>{page+=delta;renderList();$('list').scrollTop=0;$('list').querySelector('button')?.focus()}
+}
+function openReport(file,isDemo){
+  const {duration,pauses,rows,wave}=report
+  current=pastButton=null
+  marks.clear();filter=repeat=false
+  $('repeat').setAttribute('aria-pressed',false)
+  $('speed').value='1'
+  $('reset').hidden=isDemo
+  if(url)URL.revokeObjectURL(url)
+  report.peak=Math.max(...wave)||1
+  report.byStart=new Map(rows.map((r,i)=>{r.index=i;return [r.start,r]}))
   $('name').textContent=file.name
-  $('meta').textContent=clock(duration)+'  ·  '+pauses+' sessiz aralık  ·  '+rows.length+' bölüm'
-  $('count').textContent='Bölümler ('+rows.length+')'
+  $('meta').textContent=clock(duration)+'  ·  '+pauses+' sessiz aralık'
   $('order').value='score'
-  $('playerError').hidden=true
-  $('audioArt').hidden=true
-  $('audioArt').innerHTML='<i></i>'.repeat(33)
-  video.parentNode.classList.remove('audio')
-  screen('results')
+  $('playerError').hidden=$('home').hidden=true
+  $('results').hidden=false
+  for(const key of ['play','speed','repeat','save'])$(key).disabled=false
   seek.max=duration
-  renderList()
-  const first=sorted()[0]
-  selectRow(first)
-  update(first.start)
+  $('ticks').innerHTML=[0,.25,.5,.75,1].map(p=>'<span>'+clock(duration*p)+'</span>').join('')
+  reSort()
+  selectRow(ordered[0])
+  update(current.start)
   url=URL.createObjectURL(file)
   video.onloadedmetadata=()=>{
     if(!report || video.src!==url)return
     $('audioArt').hidden=!!video.videoWidth
+    video.controls=!!video.videoWidth
     video.parentNode.classList.toggle('audio',!video.videoWidth)
-    goTo(Number(seek.value))
+    const t=Number(seek.value)
+    current=null
+    goTo(t)
   }
   video.src=url
+  updatePlay()
+  window.scrollTo(0,0)
 }
+window.csvResult=toast
 $('save').onclick=()=>{
   const cell=n=>n==null?'':fmt(n,2)
-  const lines=['Başlangıç (sn);Bitiş (sn);Ses (dBFS);Sessizlik (%);Perde (Hz);Ses değişimi (0-100);Açıklama']
-  for(const r of report.rows)lines.push([cell(r.start),cell(r.end),cell(r.db),cell(r.sil),cell(r.hz),r.score??'',explain(r)].join(';'))
+  const lines=['Başlangıç (sn);Bitiş (sn);Ses (dBFS);Sessizlik (%);Perde (Hz);Ses değişimi (0-100);Açıklama;İşaretli']
+  for(const r of report.rows)lines.push([cell(r.start),cell(r.end),cell(r.db),cell(r.sil),cell(r.hz),r.score??'',explain(r),marks.has(r.start)?'Evet':'Hayır'].join(';'))
+  const csv='\uFEFF'+lines.join('\r\n')
+  if(window.SesIziAndroid){window.SesIziAndroid.saveReport(csv);return}
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}))
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
   a.download='SesIzi-olcumler.csv'
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+processFile(demo(),true)

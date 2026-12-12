@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Sesİzi
+Comment=Çevrimdışı ses ve video incelemesi
+Exec=sesizi
+Terminal=false
+Type=Application
+Icon=sesizi
+Categories=AudioVideo;Audio;
+StartupNotify=true
