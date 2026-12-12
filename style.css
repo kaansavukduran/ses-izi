@@ -121,7 +121,7 @@ progress{width:100%;accent-color:var(--accent);margin-top:12px}
 .tools,.reviewTools,.pair{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
 #notePreview{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--accent);margin-top:14px;padding-left:12px;color:var(--fg)}
 #noteTime{display:block;font:1.0rem var(--mono);margin:16px 0 6px;color:var(--accent)}
-#noteText{width:100%;font:inherit;resize:vertical;background:var(--bg);border-radius:8px;padding:10px;border:1px solid var(--line)}
+#noteText,#words{width:100%;font:inherit;resize:vertical;background:var(--bg);border-radius:8px;padding:10px;border:1px solid var(--line)}
 .pair label{flex:1;min-width:160px}
 .pair select{display:block;margin-top:5px;width:100%;font:1.0rem var(--mono)}
 .row .noteLabel{grid-column:1/3;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffba98;font-size:0.8125rem}
@@ -205,3 +205,15 @@ html[data-theme=contrast]{--bg:#000;--panel:#080808;--lift:#111;--muted:#fff;--l
 #hits{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #hits button,#hits p{overflow-wrap:anywhere;max-width:100%;min-width:0}
 #hits p{margin:0;padding:7px 10px;background:var(--lift);border-radius:6px}
+#motionDialog{width:min(720px,96%);overflow-wrap:anywhere}
+#preview{display:block;max-width:100%;max-height:42dvh;width:auto;height:auto;margin:12px auto;cursor:crosshair;touch-action:manipulation;background:#101115}
+#motionSetup{border:0;display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0;padding:0;min-width:0}
+#motionSetup label{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#watchProgress{width:100%}
+#motionDialog .line,#speechDialog .line{flex-wrap:wrap}
+#motionDialog button,#speechDialog button{max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#movement>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+#movement b,#hint{color:var(--accent)}
+#motionResults{margin-top:16px}
+#motionSave{margin-top:12px}
+#err{flex-wrap:wrap}#err span{flex:1 1 200px;overflow-wrap:anywhere}

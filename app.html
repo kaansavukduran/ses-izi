@@ -17,7 +17,7 @@
 </header>
 <input type="file" id="file" accept="video/*,audio/*,.mkv,.m4a,.mov" hidden>
 <div id="drop" hidden>Ses veya video dosyasını bırak</div>
-<div id="err" role="alert" hidden><span></span><button id="dismiss" aria-label="Hatayı kapat"><i data-icon="close"></i></button></div>
+<div id="err" role="alert" hidden><span></span><button id="visualOnly" hidden>Yalnız görüntüyü aç</button><button id="dismiss" aria-label="Hatayı kapat"><i data-icon="close"></i></button></div>
 <section id="home" hidden><h1>Bir video veya ses dosyası aç</h1><p>MP4, WebM, MOV, MP3 veya WAV</p><button id="demo">Örneği dene</button></section>
 <main id="results" hidden>
 <aside>
@@ -61,13 +61,32 @@
 <div class="readings">
 <div class="line"><h2>Ölçümler</h2><span id="selected"></span></div>
 <table><thead><tr><th scope="col">Ölçüm</th><th scope="col">Bu bölüm</th><th scope="col">Tipik</th></tr></thead><tbody id="metrics"></tbody></table>
-<div class="line reviewTools"><button id="editNote">Not ekle</button><button id="speech">Konuşma temposu</button><button id="compare">A/B karşılaştır</button></div>
+<div class="line reviewTools"><button id="editNote">Not ekle</button><button id="motion" disabled>Hareket takibi</button><button id="speech">Konuşma temposu</button><button id="compare">A/B karşılaştır</button></div>
 <p id="notePreview" hidden></p>
 </div>
 </div>
-<button id="jump">Bölümlere git ↓</button><div class="foot"><p>Puan ses değişimini gösterir. Birinin yalan söylediğini belirleyemez.</p><button class="link" id="legal">Sesİzi 1.5 · <span>Lisanslar</span></button></div>
+<button id="jump">Bölümlere git ↓</button><div class="foot"><p>Puan ses değişimini gösterir. Birinin yalan söylediğini belirleyemez.</p><button class="link" id="legal">Sesİzi 1.6 · <span>Lisanslar</span></button></div>
 </section>
 </main>
+<dialog id="motionDialog" aria-labelledby="motionTitle">
+<div class="title"><h2 id="motionTitle">Hareket takibi</h2><button class="closeDialog" aria-label="Kapat"><i data-icon="close"></i></button></div>
+<p>Önden görünen, gözleri açık bir yüz ve sabit kamera seç. İki göze, burun köprüsüne, ağza ve giyside belirgin bir noktaya sırayla dokun.</p>
+<div class="line tools"><strong id="hint" role="status"></strong><button id="undoPoint">Geri al</button></div>
+<canvas id="preview" tabindex="0" role="application" aria-label="Takip noktaları. Ok tuşlarıyla ilerle, Enter ile seç."></canvas>
+<fieldset id="motionSetup">
+<label><span>İzleme süresi</span> <select id="watchLength"><option value="5">5 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="0">Kalan video</option></select></label>
+<button id="watch" class="primary">İzlemeyi başlat</button>
+</fieldset>
+<div class="line tools"><button id="stopWatch" hidden>İzlemeyi bitir</button><button id="restartWatch">Geçerli kareyi al</button></div>
+<progress id="watchProgress" aria-label="İzlenen süre" hidden></progress>
+<p id="watchStatus" role="status"></p>
+<section id="motionResults" hidden>
+<h3>İzlenen aralık</h3><p id="motionTime"></p>
+<div id="movement"></div><div class="line tools" id="blinkList"></div>
+<button id="motionSave">Hareket CSV</button>
+</section>
+<p>En büyük yer değiştirme görüntü genişliğine göre ölçülür. Ağız değişimi ilk kareye göre doku farkıdır. Işık, kamera ve bakış değişimi yanlış aday üretebilir. Bu ölçümler niyet göstermez.</p>
+</dialog>
 <dialog id="speechDialog" aria-labelledby="speechTitle">
 <div class="title"><h2 id="speechTitle">Konuşma temposu</h2><button class="closeDialog" aria-label="Kapat"><i data-icon="close"></i></button></div>
 <p id="rhythm" class="finding"></p>

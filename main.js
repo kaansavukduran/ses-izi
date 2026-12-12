@@ -1,5 +1,6 @@
 import {t,isEnglish,percent,settings} from './preferences.js'
 import {demo as audioDemo, tones} from './scripts/tones.cjs'
+import {motionPanel} from './motion-ui.js'
 import {speechPanel} from './speech-ui.js'
 import {identify,validate,textCell} from './project.js'
 const $=id=>document.getElementById(id)
@@ -43,6 +44,7 @@ function value(key,n){
   return key==='db'?fmt(n)+' dBFS':key==='hz'?fmt(n,0)+' Hz':percent(fmt(n))
 }
 function explain(r){
+  if(report.visualOnly)return t('Yalnız görüntü')
   if(r.score==null)return r.span<4.99?t('Eksik bölüm'): t('Karşılaştırma için veri az')
   if(!r.score)return t('Tipik değerlere yakın')
   const d=r.diff[r.key]
@@ -69,8 +71,46 @@ function stop(error){
   $('err').hidden=!error
   $('err').querySelector('span').textContent=error||''
 }
+let visualCandidate
+function clearCandidate(){
+  visualCandidate=null
+  $('visualOnly').hidden=true
+}
+function offerVisual(file){
+  const probe=document.createElement('video'),src=URL.createObjectURL(file)
+  visualCandidate=file
+  function dispose(){
+    clearTimeout(timeout);probe.onloadedmetadata=probe.onerror=null
+    probe.removeAttribute('src');probe.load();URL.revokeObjectURL(src)
+  }
+  const timeout=setTimeout(dispose,10000)
+  probe.preload='metadata'
+  probe.onerror=dispose
+  probe.onloadedmetadata=()=>{
+    const duration=probe.duration
+    if(file===visualCandidate && probe.videoWidth && duration>0 && duration<=86400){
+      $('visualOnly').hidden=false
+      $('visualOnly').onclick=()=>{
+        if(visualCandidate!==file||worker)return
+        clearCandidate()
+        $('err').hidden=true
+        video.pause()
+        const rows=[]
+        for(let start=0;start<duration;start+=5){
+          const end=Math.min(duration,start+5)
+          rows.push({start,end,span:end-start,score:null,db:null,hz:null,sil:null})
+        }
+        report={visualOnly:true,duration,rows,base:{},peaks:[],pauses:0,wave:new Float32Array(1200),samples:[0]}
+        openReport(file,false)
+      }
+    }
+    dispose()
+  }
+  probe.src=src
+}
 function processFile(file,isDemo=false){
   if(!file || worker)return
+  clearCandidate()
   if(!file.size)return stop(t('Dosya boş. Başka bir kayıt seç.'))
   video.pause()
   $('err').hidden=true
@@ -95,7 +135,11 @@ function processFile(file,isDemo=false){
         }catch{if(job===worker)stop(errors().codec)}
         return
       }
-      if(data.error)return stop(Object.hasOwn(errors(),data.error)?errors()[data.error]:errors().format)
+      if(data.error){
+        stop(Object.hasOwn(errors(),data.error)?errors()[data.error]:errors().format)
+        if(['noTrack','empty','codec'].includes(data.error))offerVisual(file)
+        return
+      }
       if(data.result){
         stop()
         report=data.result
@@ -120,7 +164,7 @@ $('reset').onclick=$('demo').onclick=()=>replaceRecording(()=>processFile(demo()
 for(const [id,create] of [['videoDemo',demo],['oldDemo',audioDemo]]){
   $(id).onclick=()=>{$('guide').close();replaceRecording(()=>processFile(create(),true))}
 }
-$('dismiss').onclick=()=>$('err').hidden=true
+$('dismiss').onclick=()=>{clearCandidate();$('err').hidden=true}
 $('cancel').onclick=()=>stop()
 $('loading').oncancel=e=>{e.preventDefault();stop()}
 $('info').onclick=()=>$('guide').showModal()
@@ -148,7 +192,7 @@ function selectRow(r){
   $('selected').textContent=interval(r)
   $('score').textContent=r.score??'—'
   $('caption').textContent=r.score==null?t('Puan hesaplanmadı'):r.score>=60?t('Belirgin değişim'):r.score>=25?t('Orta düzeyde değişim'):t('Küçük değişim')
-  $('reason').textContent=r.score!=null?explain(r)+'.':r.span<4.99?t('Tam 5 saniyelik ses yok.'):t('En az üç tam bölümde ölçülebilir ses gerekiyor.')
+  $('reason').textContent=report.visualOnly?t('Yalnız görüntü'):r.score!=null?explain(r)+'.':r.span<4.99?t('Tam 5 saniyelik ses yok.'):t('En az üç tam bölümde ölçülebilir ses gerekiyor.')
   $('metrics').innerHTML=Object.keys(names).map(key=>'<tr><th scope="row">'+t(names[key])+'</th><td data-heading="'+t('Bu bölüm')+'">'+value(key,r[key])+'</td><td data-heading="'+t('Tipik')+'">'+value(key,report.base[key])+'</td></tr>').join('')
   $('prev').disabled=r===report.rows[0]
   $('next').disabled=r===report.rows.at(-1)
@@ -236,6 +280,7 @@ video.ontimeupdate=()=>{
 }
 video.onended=()=>{if(pair){nextPair();return}if(repeat)goTo(current.start,true)}
 video.onerror=()=>{if(report && video.src===url){
+  $('motion').disabled=true
   $('playerError').hidden=false
   for(const key of ['play','speed','repeat'])$(key).disabled=true
 }}
@@ -321,7 +366,9 @@ function openReport(file,isDemo){
   current=pastButton=null
   source=file;identity=null;sample=isDemo
   $('projectButton').disabled=false
-  $('compare').disabled=rows.length<2
+  $('compare').disabled=!!report.visualOnly||rows.length<2
+  resetMotion()
+  $('motion').disabled=true
   speech.reset()
   notes.clear();marks.clear();filter=repeat=false
   $('repeat').setAttribute('aria-pressed',false)
@@ -331,7 +378,7 @@ function openReport(file,isDemo){
   report.peak=Math.max(...wave)||1
   report.byStart=new Map(rows.map((r,i)=>{r.index=i;return [r.start,r]}))
   $('name').textContent=isDemo?t(file.name):file.name
-  $('meta').textContent=clock(duration)+'  ·  '+pauses+t(' sessiz aralık')
+  $('meta').textContent=report.visualOnly?clock(duration)+' · '+t('Yalnız görüntü'):clock(duration)+'  ·  '+pauses+t(' sessiz aralık')
   $('order').value='score'
   $('playerError').hidden=$('home').hidden=true
   $('results').hidden=false
@@ -345,6 +392,7 @@ function openReport(file,isDemo){
   video.onloadedmetadata=()=>{
     if(!report || video.src!==url)return
     $('audioArt').hidden=!!video.videoWidth
+    $('motion').disabled=!video.videoWidth
     video.controls=!!video.videoWidth
     video.parentNode.classList.toggle('audio',!video.videoWidth)
     const t=Number(seek.value)
@@ -519,12 +567,13 @@ $('playPair').onclick=()=>{
 }
 $('comparison').onclose=endPair
 
+const resetMotion=motionPanel({video,goTo,clock,fmt,download})
 const speech=speechPanel({video,report:()=>report,clock,fmt,goTo})
 settings(changed=>{
   if(!report)return
   if(changed){
     $('name').textContent=sample?t(source.name):source.name
-    $('meta').textContent=clock(report.duration)+'  ·  '+report.pauses+t(' sessiz aralık')
+    $('meta').textContent=report.visualOnly?clock(report.duration)+' · '+t('Yalnız görüntü'):clock(report.duration)+'  ·  '+report.pauses+t(' sessiz aralık')
     const showing=Array.from(video.textTracks).some(track=>track.mode==='showing')
     setCaptions(sample && source.type.startsWith('video/'))
     if(showing)for(const track of Array.from(video.textTracks))if(track.language===document.documentElement.lang)track.mode='showing'

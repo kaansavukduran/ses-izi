@@ -28,7 +28,7 @@ export function speechPanel({video,report,clock,fmt,goTo}){
   $('speech').onclick=()=>{
     video.pause()
     const {duration,peaks}=report()
-    $('rhythm').textContent=fmt(peaks.length*60/duration)+t(' ses vurgusu/dk')+' · '+clock(duration)
+    $('rhythm').textContent=report().visualOnly?t('Yalnız görüntü'):fmt(peaks.length*60/duration)+t(' ses vurgusu/dk')+' · '+clock(duration)
     render(read(saved))
     dialog.showModal()
   }
@@ -38,7 +38,7 @@ export function speechPanel({video,report,clock,fmt,goTo}){
       reset($('words').value)
     }catch{$('textError').textContent=t('Metni ve altyazı zamanlarını kontrol et.')}
   }
-  $('words').oninput=()=>{revision++;render(null);$('textError').textContent=''}
+  $('words').oninput=()=>{revision++;saved='';render(null);$('textError').textContent=''}
   $('clearWords').onclick=()=>reset()
   $('loadWords').onclick=()=>$('wordFile').click()
   $('wordFile').onchange=async e=>{

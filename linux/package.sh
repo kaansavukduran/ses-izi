@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 node build.mjs
-out=dist/SesIzi-1.5-Linux-x86_64
+out=dist/SesIzi-1.6-Linux-x86_64
 dir=build/linux
 mkdir -p "$dir"
 stage=$(mktemp -d "$dir/pkg.XXXXXXXX")
@@ -18,7 +18,7 @@ install -m644 linux/sesizi.desktop "$deb/usr/share/applications/"
 install -m644 assets/sesizi.png "$deb/usr/share/icons/hicolor/256x256/apps/"
 cat > "$deb/DEBIAN/control" <<'CONTROL'
 Package: sesizi
-Version: 1.5.0
+Version: 1.6.0
 Section: sound
 Priority: optional
 Architecture: amd64

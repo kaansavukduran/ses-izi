@@ -1,24 +1,24 @@
-Sesİzi 1.5 | Çevrimdışı ses incelemesi
+Sesİzi 1.6 | Çevrimdışı ses incelemesi
 
 Windows 10 veya 11 (x64)
 ZIP dosyasına sağ tıkla, Tümünü ayıkla seçeneğini seç.
-SesIzi-1.5-Windows-x64.exe dosyasına çift tıkla.
+SesIzi-1.6-Windows-x64.exe dosyasına çift tıkla.
 WebView2 gereklidir. EXE dijital olarak imzalanmadı. Uyarı alırsan güvenlik
 ayarlarını değiştirmeden SesIzi.html dosyasını Edge veya Chrome ile aç.
 
 Linux x86-64
 Güncel Chromium veya Google Chrome gerekir. İndirme klasöründe terminal aç.
 AppImage için şu iki komutu çalıştır.
-chmod +x SesIzi-1.5-Linux-x86_64.AppImage
-./SesIzi-1.5-Linux-x86_64.AppImage
-FUSE yoksa ./SesIzi-1.5-Linux-x86_64.AppImage --appimage-extract-and-run
+chmod +x SesIzi-1.6-Linux-x86_64.AppImage
+./SesIzi-1.6-Linux-x86_64.AppImage
+FUSE yoksa ./SesIzi-1.6-Linux-x86_64.AppImage --appimage-extract-and-run
 Debian veya Ubuntu'da alternatif olarak şu komutu kullan.
-sudo apt install ./SesIzi-1.5-Linux-x86_64.deb
+sudo apt install ./SesIzi-1.6-Linux-x86_64.deb
 Ardından uygulamalar menüsünde Sesİzi'ni aç.
 
 Android 8 ve üstü
 Güncel Android System WebView gerekir. Dosyalar > İndirilenler içinden
-SesIzi-1.5-Android.apk dosyasına dokun, Yükle ve ardından Aç'ı seç.
+SesIzi-1.6-Android.apk dosyasına dokun, Yükle ve ardından Aç'ı seç.
 Uygulama mağaza dışı bir test sürümüdür. İnternet izni istemez.
 Cihazın kuruluma izin vermiyorsa güvenlik ayarlarını değiştirmeden
 SesIzi.html dosyasını güncel bir masaüstü tarayıcıda deneyebilirsin.
@@ -41,7 +41,7 @@ Sağ üstte Ayarlar (Settings) düğmesinden dili, kontrastı ve yazı boyutunu
 değiştirebilirsin. Tercihler yerel depolama açıksa bu cihazda saklanır.
 
 English
-Windows: extract the ZIP, then open SesIzi-1.5-Windows-x64.exe (unsigned).
+Windows: extract the ZIP, then open SesIzi-1.6-Windows-x64.exe (unsigned).
 If WebView2 is unavailable, open SesIzi.html in Edge or Chrome.
 Linux: the commands above require a current Chrome or Chromium browser.
 Android: open the APK in Downloads, install, then open Sesİzi.
@@ -55,3 +55,21 @@ yükselip alçalmasını sayar. Konuşma metnini yapıştırıp Tekrarları bul'
 veya Metin aç ile TXT, SRT ya da VTT seç. Zamanlı tekrara dokunarak dinle.
 Kelime/dk tüm kayıt süresine göre hesaplanır. Tam metin kullan.
 İşlenmiş metin JSON projesine yazılır. Metni temizle ile çıkarabilirsin.
+
+Hareket takibi
+Videoyu yüzün önden göründüğü, gözlerin açık olduğu bir anda durdur.
+Ölçümlerin altında Hareket takibi seç. Ekranın solundaki göz, diğer göz,
+burun köprüsü, ağız ve giyside belirgin bir noktayı sırayla işaretle.
+Ok tuşları, Shift + ok ve Enter da kullanılabilir. Süreyi seçip İzlemeyi
+başlat'a bas. Dakikalık oran için en az 10 saniye geçerli takip gerekir.
+Sonucu Hareket CSV ile ayrıca kaydet. Yeni ölçüm eskisinin yerini alır.
+Işık, bakış ve kamera hareketleri sonucu etkiler. Bu deneysel araç
+yalan veya duygu tespiti yapmaz. Kaset örneği yüz takibine uygun değildir.
+Ses kanalı yoksa Yalnız görüntüyü aç seçeneğini kullan.
+
+Motion tracking
+Pause on a front-facing subject with both eyes open. Choose Motion tracking.
+Select the eye on the left, the other eye, the bridge of the nose, mouth
+and a textured spot on clothing. Start tracking. Use at least 10 seconds
+of valid tracking for a rate. Save Motion CSV separately before a new run.
+For speech pace, paste the transcript or load TXT, SRT or VTT.

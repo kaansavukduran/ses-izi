@@ -90,6 +90,12 @@ public final class MainActivity extends Activity {
             }
             save(csv,"text/csv","SesIzi-olcumler.csv");
         }
+        @JavascriptInterface public void saveMotion(String csv){
+            if(csv==null || !csv.startsWith("\uFEFFStart_s;End_s;Tracked_s;") || csv.length()>8000000){
+                status("Rapor kaydedilemedi.");return;
+            }
+            save(csv,"text/csv","SesIzi-motion.csv");
+        }
         @JavascriptInterface public void saveProject(String json){
             if(json==null || !json.startsWith("{\"format\":\"sesizi\",") || json.length()>8000000){
                 status("Proje kaydedilemedi.");return;

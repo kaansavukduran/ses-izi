@@ -1,6 +1,6 @@
-# Sesİzi 1.5
+# Sesİzi 1.6
 
-Yerel video ve ses kayıtlarında **hangi anda ne değiştiğini** görmek, o anı dinlemek ve ölçümleri kaydetmek için Türkçe ve İngilizce çalışan çevrimdışı uygulama. Model, hesap, sunucu veya ağ bağlantısı gerektirmez. Yüz, konuşma içeriği, duygu ve doğruluk değerlendirmesi yapmaz.
+Yerel video ve ses kayıtlarında **hangi anda ne değiştiğini** görmek, o anı dinlemek ve ölçümleri kaydetmek için Türkçe ve İngilizce çalışan çevrimdışı uygulama. Model, hesap, sunucu veya ağ bağlantısı gerektirmez. Konuşma metninde tekrarları ve seçtiğin bölgelerde hareketi ölçer. Duygu, kimlik ve doğruluk değerlendirmesi yapmaz.
 
 ![Örnek videonun masaüstünde incelenmesi](docs/masaustu.png)
 
@@ -90,3 +90,20 @@ Betik APK'yı oluşturur, hizalar, imzalar ve doğrular. GitHub'a gönderilen ka
 ## Konuşma temposu
 
 **Konuşma temposu** ile 50 ms karelerde en az 5 dB yükselip düşen ve aralarında en az 150 ms olan ses tepeleri sayılır. Müzik ve gürültü de ölçüme girer. Kelime hızı için TXT, SRT, VTT ya da yapıştırılmış metin gerekir. Uygulama ses tanıma modeli kullanmaz. Tam metnin kelime sayısı kaydın dakika cinsinden süresine bölünür. Ardışık bir ila dört kelimelik dizilerde büyük ve küçük harfler arayüz diline göre eşleştirilir. İlk 100 tekrar grubunu görebilirsin. Zamanlar altyazı satırının başlangıcıdır. Metin 250.000 karakter ve dosya 1 MB ile sınırlıdır. İşlenmiş metin proje JSON dosyasına dahil olur. Paylaşmadan önce gerekirse temizle.
+
+## Görüntü hareketi
+
+1. Videoyu önden görünen ve gözleri açık bir yüz üzerinde duraklat. Sadece görüntü içeren videoda **Yalnız görüntüyü aç** düğmesini kullanabilirsin. Kaset örneği yalnızca ses ve oynatıcı denemesi içindir.
+2. **Hareket takibi** düğmesine bas. Soldaki ve sağdaki göz merkezlerini, burun köprüsünü, ağzı ve gövdede dokulu bir noktayı sırayla seç. Fare, dokunma veya ok tuşlarıyla ilerleyip Enter ile seçebilirsin. Shift ile on piksel ilerlersin.
+3. 5, 30, 60 saniye ya da kalan videoyu seç. **İzlemeyi başlat** işlemi seçtiğin kareden itibaren normal hızda çalışır. Uygulamadan ayrılırsan izleme durur. Hareket ve aday zamanlarına tıklayarak ilgili anları yeniden izle.
+4. Ayrı **Hareket CSV** çıktısını bir sonraki ölçümden önce kaydet. Görüntü kareleri ve hareket raporu proje JSON dosyasına eklenmez.
+
+### Ölçüm sınırları
+
+En fazla 480 × 420 boyutundaki karelerde burun ve gövde çevresindeki gri tonlar, ilk kareyle yerel normalize çapraz korelasyon kullanılarak eşleştirilir. İki noktanın başlangıca göre en büyük yer değiştirmeleri kare genişliğinin yüzdesidir. Ağız ve gözlerin üstündeki yaklaşık kaş bölgelerinde başın ötelenmesi hesaba katılarak ilk kareye göre en yüksek doku farkı ölçülür. Düşük kontrastlı kaş bölgesi ölçülemeyebilir. Başın dönüş açısı ve anatomik duruş hesaplanmaz.
+
+İki göz bölgesinde birlikte başlayan, 60–500 ms içinde ilk görünüme dönen değişimler göz kırpma adayı olarak işaretlenir. Görüntü boşlukları ve güvenilir biçimde eşleştirilemeyen aralıklar dışarıda tutulur. En az 10 saniye geçerli gözlem üzerinde aday sayısı gözlenen dakikaya bölünür. Arayüz ilk 60 adayı, CSV tüm zamanları verir. Kesme, gözlük, düşük kare hızı, kameranın oynaması, ışık ve bakış yönü yanlış sonuç üretebilir. Kontrollü desenlerle yapılan sınamalar insanlardaki doğruluğu kanıtlamaz. Hareket ölçümleri ses puanına eklenmez.
+
+### Windows imzalama
+
+Mevcut EXE imzasızdır. scripts/sign-windows.ps1, Windows imza istasyonundaki geçerli kod imzalama sertifikası ile ayrı bir EXE kopyası üretir ve zaman damgasını, sertifika kimliğini ve imzayı doğrular. Sertifika ve özel anahtar depoya konmaz. İmzalı aday yeni bir sürüm olarak paketlenmeli ve ZIP özetleri yeniden üretilmelidir.
